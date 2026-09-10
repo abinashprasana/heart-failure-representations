@@ -1,0 +1,5 @@
+model,window,auroc,auprc,f1,precision,recall
+Native GDS HashGNN (real heterogeneous graph)-emb+XGBoost,12m,0.6322,0.6703,0.6929,0.6483,0.7441
+Native GDS HashGNN (real heterogeneous graph)-emb+RF,12m,0.6265,0.6706,0.6238,0.6477,0.6016
+Native GDS HashGNN (real heterogeneous graph)-emb+XGBoost,18m,0.678,0.7248,0.6659,0.6659,0.6659
+Native GDS HashGNN (real heterogeneous graph)-emb+RF,18m,0.6848,0.7135,0.6629,0.6925,0.6358

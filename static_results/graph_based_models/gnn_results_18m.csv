@@ -1,0 +1,2 @@
+model,auroc,auprc,f1,precision,recall,specificity,accuracy,classification_error
+GraphSAGE (end-to-end),0.9471,0.8178,0.7946,0.6849,0.9461,0.8398,0.8684,0.1316

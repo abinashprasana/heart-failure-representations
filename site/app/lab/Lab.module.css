@@ -1,0 +1,329 @@
+.wrap {
+  padding-block: 2rem 5rem;
+  min-height: 100svh;
+}
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--bone-500);
+  font-size: 0.8125rem;
+  margin-bottom: 2.5rem;
+}
+.heading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+.heading h1 {
+  font-size: clamp(2.5rem, 5vw, 4.2rem);
+}
+.heading > p {
+  max-width: 41ch;
+  margin-bottom: 0.25rem;
+}
+.banner {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 1.5rem;
+  background: var(--amber-tint);
+  border-left: 2px solid var(--amber-500);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.875rem;
+}
+.banner strong {
+  color: var(--amber-500);
+}
+.banner p {
+  max-width: 90ch;
+}
+.patientActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+.prediction {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background:
+    radial-gradient(ellipse at 90% 10%, #c6516216, transparent 55%),
+    var(--ink-800);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+.gauge {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 0.75rem 0;
+}
+.gaugeValue {
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 5.8vw, 5.3rem);
+  letter-spacing: -0.07em;
+  color: var(--rose-400);
+  line-height: 1.2;
+}
+.gaugeUnit {
+  font-size: 1.5rem;
+  color: var(--bone-500);
+}
+.explainer {
+  font-size: 0.875rem;
+}
+.meter {
+  height: 6px;
+  position: relative;
+  background: var(--ink-600);
+  margin: 1.75rem 0 0.75rem;
+}
+.meterFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--rose-400);
+  transition: transform 0.2s var(--ease);
+}
+.meterThreshold {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--bone-500);
+}
+.meterLabels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--bone-500);
+}
+.truth {
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+.truth > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.8125rem;
+}
+.truth dt {
+  color: var(--bone-500);
+}
+.truth dd {
+  margin: 0;
+  text-align: right;
+}
+.whatIf {
+  border-top: 1px solid var(--hairline-strong);
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+.whatIfHead {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.whatIfHead h2 {
+  font-size: 1.15rem;
+}
+.whatIfHead span {
+  font-size: 0.7rem;
+  color: var(--rose-400);
+}
+.whatIf > p {
+  font-size: 0.8125rem;
+  margin-top: 0.6rem;
+}
+.checkboxes {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0 1.3rem;
+}
+.checkboxes label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+.checkboxes input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--rose-600);
+}
+.sliderLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+.sliderLabel output {
+  font-family: var(--font-mono);
+  color: var(--rose-400);
+}
+.slider {
+  width: 100%;
+  accent-color: var(--rose-400);
+  height: 34px;
+  margin-top: 0.5rem;
+  cursor: pointer;
+}
+.explanation {
+  padding-top: 1rem;
+  min-width: 0;
+}
+.shapHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1.5rem;
+}
+.shapHeading h2 {
+  font-size: 1.2rem;
+}
+.shapHeading .eyebrow {
+  margin-bottom: 0.65rem;
+}
+.badge {
+  font-size: 0.7rem;
+  color: var(--bone-500);
+  border: 1px solid var(--hairline-strong);
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.stale {
+  margin-bottom: 1.5rem;
+}
+.shapLegend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  color: var(--bone-500);
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.shapRow {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.shapHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+.shapValue {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--bone-300);
+}
+.shapMeta {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  color: var(--bone-500);
+  font-size: 0.7rem;
+  margin: 0.2rem 0 0.5rem;
+}
+.shapTrack {
+  height: 5px;
+  position: relative;
+  background: var(--ink-700);
+}
+.shapCentre {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--hairline-strong);
+}
+.shapBar {
+  position: absolute;
+  inset-block: 0;
+}
+.loading {
+  min-height: 500px;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 3rem;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--bone-500);
+}
+.loading > span {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--hairline-strong);
+  border-top-color: var(--rose-400);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+.error {
+  padding: 2rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+}
+.error p {
+  margin: 1rem 0;
+}
+.error h2 {
+  color: var(--rose-400);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .heading {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .banner {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .explanation {
+    padding-top: 1.5rem;
+  }
+  .gaugeValue {
+    font-size: 4.5rem;
+  }
+}
+@media (max-width: 420px) {
+  .shapHeading {
+    flex-wrap: wrap;
+  }
+  .truth > div {
+    font-size: 0.75rem;
+  }
+  .meterLabels {
+    font-size: 0.65rem;
+  }
+}

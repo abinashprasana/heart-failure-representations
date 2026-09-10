@@ -1,0 +1,4 @@
+# Only needed to run scripts/generate_synthetic_dataset.py locally before deployment.
+# Not required by the deployed Streamlit app itself.
+-r requirements.txt
+imbalanced-learn==0.14.2

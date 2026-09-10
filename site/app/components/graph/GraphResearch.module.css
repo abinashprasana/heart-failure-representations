@@ -1,0 +1,232 @@
+.explorer {
+  background: var(--ink-900);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  overflow: clip;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.viewSwitch {
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  color: var(--bone-300);
+  min-height: 44px;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.canvasColumn {
+  min-width: 0;
+}
+.viewport {
+  height: 490px;
+  position: relative;
+  background: radial-gradient(ellipse at 45% 45%, #c651620d, transparent 70%);
+}
+.fallback {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.threeLayer {
+  position: absolute;
+  inset: 0;
+}
+.scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 45% 45%, #c651620d, transparent 70%),
+    var(--ink-900);
+  animation: arrive 0.4s var(--ease);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.scene canvas {
+  display: block;
+  touch-action: pan-y;
+}
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nodeLabel {
+  font:
+    13px var(--font-sans),
+    sans-serif;
+  color: #f2efea;
+  padding: 3px 6px;
+  background: #0b1016d9;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.nodeLabel[data-selected="true"] {
+  color: var(--rose-400);
+}
+.edgeLabel {
+  font:
+    10px var(--font-mono),
+    monospace;
+  color: #bcc9d3;
+  background: #0b1016dd;
+  padding: 2px 4px;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+.cameraControls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--hairline);
+}
+.cameraControls button {
+  border: 1px solid var(--hairline-strong);
+  background: var(--ink-800);
+  border-radius: 4px;
+  min-width: 40px;
+  min-height: 42px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.875rem;
+}
+.cameraControls span {
+  font-size: 0.7rem;
+  color: var(--bone-500);
+  margin-left: 0.3rem;
+}
+.sidebar {
+  border-left: 1px solid var(--hairline);
+  padding: 1.75rem;
+}
+.nodeTypes {
+  display: grid;
+  gap: 3px;
+}
+.nodeTypes button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.65rem;
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 0.875rem;
+  border-radius: 4px;
+}
+.nodeTypes button[aria-pressed="true"] {
+  background: var(--ink-700);
+}
+.nodeTypes button > span:first-child {
+  height: 8px;
+  width: 8px;
+  border-radius: 2px;
+}
+.nodeTypes button > span:last-child {
+  margin-left: auto;
+  color: var(--rose-400);
+}
+.description {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+}
+.description h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.7rem;
+}
+.description p {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+.graphCaption {
+  font-size: 0.75rem;
+  color: var(--bone-500);
+  border-top: 1px solid var(--hairline);
+  padding: 1rem 1.5rem;
+  max-width: none;
+}
+.results {
+  border-block: 1px solid var(--hairline);
+  padding: 0.5rem 0;
+}
+.results > div {
+  padding: 1rem 0 1.5rem;
+}
+@media (max-width: 1000px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  .sidebar {
+    padding: 1.2rem;
+  }
+  .viewport {
+    height: 440px;
+  }
+}
+@media (max-width: 750px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .nodeTypes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .viewport {
+    height: 350px;
+  }
+  .toolbar {
+    padding: 1rem;
+    gap: 0.5rem;
+  }
+  .cameraControls {
+    padding: 1rem;
+  }
+  .cameraControls span {
+    flex-basis: 100%;
+    margin-top: 0.4rem;
+  }
+  .description {
+    min-height: 145px;
+  }
+}
+@media (max-width: 420px) {
+  .viewport {
+    height: 300px;
+  }
+  .nodeLabel {
+    font-size: 11px;
+    padding: 2px 3px;
+  }
+  .edgeLabel {
+    font-size: 9px;
+  }
+  .toolbar .viewSwitch {
+    font-size: 0.75rem;
+  }
+  .graphCaption {
+    padding: 1rem;
+  }
+}

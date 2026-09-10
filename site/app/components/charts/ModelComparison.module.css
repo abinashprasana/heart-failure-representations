@@ -1,0 +1,115 @@
+.wrap {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--hairline);
+  background: var(--ink-800);
+  border-radius: 12px;
+}
+.chart {
+  --label: 190px;
+  --number: 75px;
+}
+.axis {
+  margin-left: calc(var(--label) + 20px);
+  margin-right: calc(var(--number) + 20px);
+  display: flex;
+  justify-content: space-between;
+  color: var(--bone-500);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding-bottom: 0.65rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--label) 1fr var(--number);
+  gap: 20px;
+  align-items: center;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.name {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.name small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--bone-500);
+}
+.track {
+  height: 8px;
+  background: #c9d7e00b;
+  position: relative;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--hairline);
+}
+.bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: #718c9d;
+  transition:
+    transform 0.25s var(--ease),
+    background 0.2s;
+}
+.row[data-lead="true"] .bar {
+  background: var(--rose-400);
+}
+.row[data-lead="true"] .value {
+  color: var(--rose-400);
+}
+.value {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .chart {
+    --label: 125px;
+    --number: 60px;
+  }
+  .row {
+    gap: 12px;
+  }
+  .name {
+    font-size: 0.8125rem;
+  }
+  .name small {
+    font-size: 0.6875rem;
+  }
+  .value {
+    font-size: 0.8125rem;
+  }
+  .axis {
+    margin-left: 137px;
+    margin-right: 72px;
+  }
+}
+@media (max-width: 400px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 5px;
+  }
+  .axis {
+    display: none;
+  }
+  .name small {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+  .value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

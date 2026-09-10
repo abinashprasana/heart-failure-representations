@@ -1,0 +1,5 @@
+model,medication,auroc,auprc,f1,precision,recall,specificity,accuracy,classification_error
+XGBoost,with,0.9545,0.8536,0.8111,0.7759,0.8496,0.9094,0.8933,0.1067
+XGBoost,without,0.942,0.8333,0.7708,0.7373,0.8074,0.8939,0.8706,0.1294
+GRU,with,0.8087,0.7893,0.8303,0.7727,0.8971,0.6416,0.7888,0.2112
+GRU,without,0.7986,0.7902,0.8245,0.7706,0.8865,0.6416,0.7827,0.2173

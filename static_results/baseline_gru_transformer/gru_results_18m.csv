@@ -1,0 +1,3 @@
+model,split,auroc,auprc,f1,precision,recall,specificity,accuracy,classification_error
+GRU,val,0.8657,0.8611,0.8441,0.7676,0.9376,0.6343,0.8051,0.1949
+GRU,test,0.845,0.8199,0.8415,0.7591,0.944,0.6323,0.804,0.196

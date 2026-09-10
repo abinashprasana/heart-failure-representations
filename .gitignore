@@ -1,0 +1,16 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+legacy/streamlit-prototype/.streamlit/secrets.toml
+
+# next.js site
+site/node_modules/
+site/.next/
+site/out/
+site/next-env.d.ts
+site/AGENTS.md
+site/CLAUDE.md
+
+.DS_Store
