@@ -185,6 +185,35 @@ it as an exploratory comparison.
 
 ---
 
+## 🕸️ Interactive Graph Explorer
+
+The live site renders that Neo4j graph rather than just describing it. A Three.js scene shows
+the six node types either as a schema (every node type once, with the relationships between
+them) or as an illustrative journey (one patient's chain of admissions, each linked to its
+recorded conditions, drugs and observations). Clicking a node type highlights it and shows the
+description that node carries in the graph; the camera rotates, zooms and resets on request.
+
+<div align="center">
+
+| Node type | Role in the graph |
+|:---|:---|
+| 🧑 Patient | Links out to its own admissions through `HAS_ADMISSION`. No direct patient to patient edge in this graph, that similarity link belongs to GraphSAGE instead. |
+| 🏥 Admission | The centre of each stay. Every other node type connects here, and `NEXT` chains successive admissions for the same patient. |
+| 🩺 Condition | Diagnosis categories recorded during an admission, connected through `HAS_CONDITION`. |
+| 💊 Drug | Medication categories connected through `HAS_DRUG`. |
+| 🧪 Observation | Recorded measurements attached to an admission. |
+| 🎯 Outcome | The endpoint the admission is linked to. |
+
+</div>
+
+WebGL is not assumed to be available. With it disabled, with reduced motion requested, or with
+the Three.js chunk itself failing to load, the site falls back to an equivalent SVG rendering of
+the same six node types and the same relationships, so the graph's structure stays legible
+either way. All three fallback paths are checked and screenshotted in
+[docs/UI_VERIFICATION.md](docs/UI_VERIFICATION.md).
+
+---
+
 ## 📊 Results
 
 Measured on the held-out test split at both windows.
@@ -286,8 +315,9 @@ months and then falls apart at eighteen. AUROC 0.8450 down to 0.6390, accuracy 0
 go close to indiscriminate once medication history is withheld, and it's the largest single
 medication-dependence effect anywhere in the study.
 
-<details>
-<summary>🔎 What the two models independently ranked most important</summary>
+---
+
+## 🔬 Interpretability
 
 SHAP attributes each classification back to the features behind it: exact TreeSHAP for XGBoost,
 and an approximate expected gradients method for the GRU, since exact Shapley values are not
@@ -297,17 +327,23 @@ The two rankings correlate positively at both windows, and both put polypharmacy
 top, despite one reading an aggregated summary and the other reading admissions in sequence.
 Twelve month top three:
 
+<div align="center">
+
 | Rank | XGBoost | GRU |
 |:---:|:---|:---|
 | 1 | Other (medication) | Polypharmacy count |
 | 2 | Polypharmacy count | Gender |
 | 3 | Anticoagulants | Sodium (last) |
 
+</div>
+
 The FT-Transformer's attention weights do not share that agreement. They came out close to
 uniform, roughly 1.32 to 1 across the feature set, which says more about attention as an
 interpretability proxy than about whether its classifications are any good.
 
-</details>
+A rank is not a cause. A feature landing near the top of a SHAP ranking says the model leaned on
+it, not that changing it would change a real patient's risk, and none of this is presented as a
+treatment target.
 
 ---
 
