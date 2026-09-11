@@ -1,0 +1,34 @@
+{
+  "home": {
+    "url": "https://heart-failure-representations.vercel.app/",
+    "fetchTime": "2026-09-10T22:39:30.039Z",
+    "scores": {
+      "performance": 0.88,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "cls": 0,
+    "lcp": "2.3 s",
+    "tbt": "340 ms",
+    "warnings": [],
+    "failed": []
+  },
+  "lab": {
+    "url": "https://heart-failure-representations.vercel.app/lab",
+    "fetchTime": "2026-09-10T22:40:15.187Z",
+    "scores": {
+      "performance": 0.91,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1,
+      "agentic-browsing": 1
+    },
+    "cls": 0,
+    "lcp": "2.8 s",
+    "tbt": "250 ms",
+    "warnings": [],
+    "failed": []
+  }
+}

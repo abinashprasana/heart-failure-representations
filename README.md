@@ -7,15 +7,12 @@
 Eight models, two observation windows, one medication ablation, and a data leakage
 bug that had to be found before any of the numbers meant anything.
 
-The research pipeline that produced these results is in [`pipeline_source/`](pipeline_source).
-It needs credentialed MIMIC-IV access and cannot run from this repository. The website and
-its model lab are separate, and the lab runs on synthetic patients only.
-
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Next.js](https://img.shields.io/badge/Next.js-Static%20Export-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Browser%20Inference-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![AUROC](https://img.shields.io/badge/Best%20AUROC-0.9545-2ea44f?style=for-the-badge)](.)
-[![Status](https://img.shields.io/badge/Status-Completed-2ea44f?style=for-the-badge)](.)
+[![Deployment](https://img.shields.io/badge/Deployment-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://heart-failure-representations.vercel.app/)
+[![AUROC](https://img.shields.io/badge/Best%20AUROC-0.9545-2ea44f?style=for-the-badge)](README.md#-results)
+[![Status](https://img.shields.io/badge/Status-Completed-2ea44f?style=for-the-badge)](README.md#-verification)
 
 <br/>
 
@@ -375,8 +372,8 @@ from this repository.
 
 **1. Clone**
 ```bash
-git clone https://github.com/abinashprasana/hf-prediction-showcase.git
-cd hf-prediction-showcase
+git clone https://github.com/abinashprasana/heart-failure-representations.git
+cd heart-failure-representations
 ```
 
 **2. Run the website**
@@ -403,7 +400,8 @@ npm start
 
 The preview runs at `http://localhost:4311`, and `PORT` overrides it. Deployable files land in
 `site/out/`. Any static host works, provided it resolves `/lab` to `lab.html` and serves the
-`_next` and `data` directories untouched. No public deployment has been made.
+`_next` and `data` directories untouched. The live site runs on Vercel, deployed straight from
+`site/` with the build command `npm run build` and the output directory `out`.
 
 <details>
 <summary>🧪 Rebuild the demo model and synthetic data</summary>
@@ -488,7 +486,9 @@ described rather than significance tested.
 MIMIC-IV v3.1 is credentialed and governed by a PhysioNet Data Use Agreement. **No raw or
 derived patient-level data appears anywhere in this repository.** The result tables and figures
 are aggregate outputs from the real study, and they cannot be reproduced from this repo because
-the underlying restricted dataset is not here.
+the underlying restricted dataset is not here. The research pipeline that produced them, in
+[`pipeline_source/`](pipeline_source), needs that same credentialed access and cannot run from
+this repository either. The live site and its model lab are separate from that pipeline.
 
 The model lab is trained on synthetic patients generated to match the real 195-feature schema.
 The inference and explanation methods are the real ones. The people are not. Offline TreeSHAP
