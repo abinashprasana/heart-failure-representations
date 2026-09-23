@@ -15,7 +15,8 @@ import {
   type GraphView,
   type NodeType,
 } from "../../lib/clinicalGraph";
-import { HASHGNN_RESULTS } from "../../lib/research";
+import MetricTable from "../charts/MetricTable";
+import { HASHGNN_RESULTS, PRIMARY_METRICS } from "../../lib/research";
 import type { CameraCommand } from "./GraphScene";
 import GraphFallback from "./GraphFallback";
 import styles from "./GraphResearch.module.css";
@@ -38,6 +39,11 @@ class SceneBoundary extends Component<
 export default function GraphResearch() {
   const [view, setView] = useState<GraphView>("schema");
   const [selected, setSelected] = useState<NodeType>("Admission");
+  const [admission, setAdmission] = useState<number | null>(null);
+  const selectType = (type: NodeType) => {
+    setSelected(type);
+    setAdmission(null);
+  };
   const [ready, setReady] = useState(false);
   const [reduce, setReduce] = useState(true);
   const [flat, setFlat] = useState(false);
@@ -68,7 +74,12 @@ export default function GraphResearch() {
   }, []);
   const show3D = ready && !reduce && !flat && !failed;
   const fallback = (
-    <GraphFallback view={view} selected={selected} onSelect={setSelected} />
+    <GraphFallback
+      view={view}
+      selected={selected}
+      admission={admission}
+      onSelect={selectType}
+    />
   );
   const camera = (action: CameraCommand["action"]) =>
     setCommand({ action, serial: ++serial.current });
@@ -107,6 +118,40 @@ export default function GraphResearch() {
                 : "View in 3D"}
           </button>
         </div>
+        {view === "journey" && (
+          <div className={styles.journeySteps}>
+            <div
+              className="segmented"
+              role="group"
+              aria-label="Select an illustrative admission"
+            >
+              {[0, 1, 2].map((n) => (
+                <button
+                  key={n}
+                  aria-pressed={admission === n}
+                  onClick={() => {
+                    setAdmission(n);
+                    setSelected("Admission");
+                  }}
+                >
+                  Admission {n + 1}
+                </button>
+              ))}
+              <button
+                aria-pressed={admission === null}
+                onClick={() => setAdmission(null)}
+              >
+                All admissions
+              </button>
+            </div>
+            <p className="caption" aria-live="polite">
+              {admission === null
+                ? "Follow NEXT from the first admission to the third."
+                : `Admission ${admission + 1}: its clinical entities and immediate admission links are highlighted.`}{" "}
+              Illustrative records only.
+            </p>
+          </div>
+        )}
         <div className={styles.body}>
           <div className={styles.canvasColumn}>
             <div className={styles.viewport}>
@@ -117,7 +162,8 @@ export default function GraphResearch() {
                     <Scene
                       view={view}
                       selected={selected}
-                      onSelect={setSelected}
+                      admission={admission}
+                      onSelect={selectType}
                       onFailure={onFailure}
                       command={command}
                     />
@@ -183,7 +229,7 @@ export default function GraphResearch() {
                 <button
                   key={type}
                   aria-pressed={selected === type}
-                  onClick={() => setSelected(type)}
+                  onClick={() => selectType(type)}
                 >
                   <span style={{ background: NODE_COLORS[type] }} />
                   {type}
@@ -239,34 +285,14 @@ export default function GraphResearch() {
               comparable with the primary GraphSAGE results.
             </p>
           </div>
-          <div
-            className="table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="HashGNN results"
-          >
-            <table>
-              <caption>Table 4.5 / supplementary results</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Classifier</th>
-                  <th scope="col">Window</th>
-                  <th scope="col">AUROC</th>
-                  <th scope="col">AUPRC</th>
-                </tr>
-              </thead>
-              <tbody>
-                {HASHGNN_RESULTS.map((r) => (
-                  <tr key={r.model + r.window}>
-                    <th scope="row">{r.model}</th>
-                    <td>{r.window}</td>
-                    <td>{r.auroc.toFixed(4)}</td>
-                    <td>{r.auprc.toFixed(4)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <MetricTable
+            metrics={PRIMARY_METRICS}
+            rows={HASHGNN_RESULTS.map((r) => ({
+              label: `${r.model} / ${r.window}`,
+              values: r,
+            }))}
+            caption="Table 4.5 / exploratory HashGNN results"
+          />
         </div>
       </details>
     </div>

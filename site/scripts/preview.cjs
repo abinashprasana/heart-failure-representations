@@ -6,6 +6,7 @@ const zlib = require("node:zlib");
 const root = path.resolve(__dirname, "../out");
 const port = Number(process.env.PORT || 4311);
 let failModelOnce = process.argv.includes("--fail-model-once");
+let failHeartOnce = process.argv.includes("--fail-heart-once");
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
@@ -15,6 +16,8 @@ const mime = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".glb": "model/gltf-binary",
   ".txt": "text/plain",
 };
 http
@@ -22,6 +25,13 @@ http
     try {
       const url = new URL(req.url, "http://localhost");
       const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      if (failHeartOnce && relative === "models/heart-anatomical.glb") {
+        failHeartOnce = false;
+        res
+          .writeHead(503, { "Cache-Control": "no-store" })
+          .end("Intentional local heart recovery check");
+        return;
+      }
       const candidate = path.resolve(root, relative || "index.html");
       if (!candidate.startsWith(root + path.sep)) {
         res.writeHead(403).end();

@@ -76,3 +76,10 @@
     min-height: 64px;
   }
 }
+
+.nav a[aria-current="location"] {
+  color: var(--rose-400);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 1px;
+}

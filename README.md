@@ -41,8 +41,13 @@ The answer surprised me. Representation barely mattered. A well-engineered flat 
 tree-based model on top of it stayed the strongest and most consistent result at both windows, and
 the structurally cleverer models never quite caught it.
 
-There's a website too, a static Next.js build with hand-drawn diagrams and an XGBoost model
-that runs in your browser, so you can poke at a prediction instead of reading a table about one.
+If you're deciding whether sequence or graph models are worth their extra complexity on
+hospital records, this is the comparison I went looking for and couldn't find. The whole
+pipeline is included, so you can check how the numbers were made, not just what they are.
+
+There's a website too, a static Next.js build with hand-drawn diagrams, an illustrative beating
+heart in the hero, and an XGBoost model that runs in your browser, so you can poke at a
+prediction instead of reading a table about one.
 
 ---
 
@@ -358,10 +363,12 @@ hf-prediction-showcase/
 │
 ├── 📂 site/                           Next.js 16 static export, the research website
 │   ├── app/
-│   │   ├── page.tsx                   the research page, ten sections
+│   │   ├── page.tsx                   the research page, twelve sections
 │   │   ├── layout.tsx                 fonts, metadata, skip link
 │   │   ├── 📂 components/
 │   │   │   ├── Hero.tsx               headline result readout
+│   │   │   ├── HeartVisual.tsx        heart poster, playback controls, lazy 3D loading
+│   │   │   ├── HeartScene.tsx         Three.js heartbeat, morph targets, one render loop
 │   │   │   ├── Navigation.tsx         section navigation and mobile disclosure
 │   │   │   ├── RepresentationMorph.tsx   the three representations, tabbed
 │   │   │   ├── WindowToggle.tsx       shared 12m / 18m control
@@ -372,11 +379,15 @@ hf-prediction-showcase/
 │   │   │   ├── research.ts            typed result tables with dissertation references
 │   │   │   ├── clinicalGraph.ts       six node Neo4j schema and illustrative journey
 │   │   │   ├── xgboost.ts             browser-side tree traversal
-│   │   │   └── naming.ts              ICD, drug and lab labels lifted from the pipeline
+│   │   │   ├── naming.ts              ICD, drug and lab labels lifted from the pipeline
+│   │   │   └── heartbeat.ts           72 bpm illustrative atrial and ventricular timing
 │   │   └── 📂 lab/                    the synthetic model lab
 │   ├── 📂 public/data/                exported models, synthetic patients, result tables
+│   ├── 📂 public/models/              heart GLB, static poster and ATTRIBUTION.txt
 │   ├── 📂 scripts/
 │   │   ├── preview.cjs                gzip-enabled local static preview
+│   │   ├── generate-heart.mjs         builds the heart model from authored geometry
+│   │   ├── render-heart.py            renders the poster from that model
 │   │   └── verify-data.cjs            checks browser inference and every displayed number
 │   └── package.json
 │
@@ -388,6 +399,7 @@ hf-prediction-showcase/
 ├── 📂 docs/
 │   ├── methodology.md                 long-form methodology writeup
 │   ├── UI_VERIFICATION.md             the check log for the website
+│   ├── REFINEMENT_VERIFICATION.md     metric, layout and beating-heart checks
 │   └── verification/                  fallback screenshots and Lighthouse summary
 │
 └── 📂 legacy/streamlit-prototype/     earlier Streamlit prototype, kept for reference
@@ -455,6 +467,21 @@ Python model ever disagree by more than 1e-5, the export fails.
 </details>
 
 <details>
+<summary>🫀 Regenerate the hero heart</summary>
+
+```bash
+cd site
+npm run heart:model     # writes public/models/heart-anatomical.glb
+npm run heart:poster    # writes public/models/heart-poster.webp, needs numpy and Pillow
+```
+
+The heart is original geometry drawn with Blausen's anterior illustration as a visual
+reference and NHLBI's description of the heartbeat for the motion. The 72 bpm timing is a
+design choice, not a measurement. It's an illustration and has nothing to do with the study data.
+
+</details>
+
+<details>
 <summary>🔬 The original research pipeline</summary>
 
 `pipeline_source/` runs in numbered order, 01 through 10, with the two notebooks doing the
@@ -478,18 +505,21 @@ research values against the typed tables.
 
 | Check | Result |
 |:---|:---|
-| 🔢 Displayed AUROC, AUPRC and recall values | All 48 match Tables 4.6 and 4.7 |
+| 🔢 Displayed research values | 80 core metrics (Tables 4.6, 4.7), 64 ablation values (4.10, 4.11) and 12 secondary values all match |
 | 🧮 Browser inference against saved predictions | 800 of 800, largest difference 0.00000502 |
-| 🏆 Lighthouse, `/` | 97 performance, 100 accessibility, 100 best practices, 100 SEO |
+| 🏆 Lighthouse, `/` | 90 performance (median of three), 100 accessibility, 100 best practices, 100 SEO |
 | 🏆 Lighthouse, `/lab` | 97 performance, 100 accessibility, 100 best practices, 100 SEO |
 | 📐 Layout | No horizontal overflow at 360, 390, 768, 1280 and 1440 CSS pixels |
-| ♿ Fallbacks | WebGL disabled, reduced motion, and blocked Three.js chunk all fall back to the SVG graph |
+| ♿ Fallbacks | WebGL disabled, reduced motion, and blocked Three.js chunk all fall back to the SVG graph; the heart keeps its static poster |
 
 </div>
 
-Full log, including what was not tested, is in [docs/UI_VERIFICATION.md](docs/UI_VERIFICATION.md).
-Lighthouse numbers describe one local run on a gzip-enabled preview; hosting and network
-conditions will move them.
+Full logs, including what was not tested, are in [docs/UI_VERIFICATION.md](docs/UI_VERIFICATION.md)
+and [docs/REFINEMENT_VERIFICATION.md](docs/REFINEMENT_VERIFICATION.md). The home page score
+dropped from the mid-90s once the hero heart started animating on its own; with the 3D blocked
+the same page scores 99, so the gap is the cost of loading three.js. Lighthouse numbers come
+from simulated-mobile runs on a local gzip preview, and hosting and network conditions will
+move them.
 
 ---
 
@@ -514,6 +544,16 @@ confounded rather than a settled answer about whether graph construction method 
 
 All eight models classify at an uncalibrated 0.5 threshold, and differences between them are
 described rather than significance tested.
+
+---
+
+## 🔭 What I'd Do Next
+
+External validation first, on another hospital's records, since everything here comes from one
+centre. Then calibration: checking whether the predicted probabilities match observed outcomes,
+and whether 0.5 is even the right threshold. The bigger open question is a temporal graph model
+that reads the admission sequence and the clinical connections together. The dissertation
+proposes it (Section 5.5) but doesn't build it.
 
 ---
 

@@ -230,3 +230,45 @@
     padding: 1rem;
   }
 }
+
+.journeySteps {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.journeySteps > div {
+  flex-wrap: wrap;
+}
+.journeySteps p {
+  margin-top: 0.75rem;
+}
+.nodeLabel {
+  font-size: 14px;
+}
+.edgeLabel {
+  font-size: 12px;
+}
+.description p {
+  font-size: 0.9375rem;
+}
+.cameraControls span {
+  font-size: 0.8125rem;
+}
+.cameraControls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.viewport {
+  background: radial-gradient(ellipse at 50% 45%, #20303f55, transparent 65%);
+}
+.explorer {
+  box-shadow: 0 20px 80px #0002;
+}
+@media (max-width: 600px) {
+  .journeySteps {
+    padding: 1rem;
+  }
+  .journeySteps button {
+    min-height: 44px;
+    font-size: 0.8125rem;
+  }
+}

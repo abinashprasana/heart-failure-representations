@@ -8,6 +8,7 @@ import {
 } from "three/addons/renderers/CSS2DRenderer.js";
 import {
   clinicalGraph,
+  graphSelection,
   NODE_COLORS,
   type GraphView,
   type NodeType,
@@ -19,6 +20,7 @@ export type CameraCommand = {
 };
 type Props = {
   view: GraphView;
+  admission: number | null;
   selected: NodeType;
   onSelect: (type: NodeType) => void;
   onFailure: () => void;
@@ -27,19 +29,20 @@ type Props = {
 export default function GraphScene({
   view,
   selected,
+  admission,
   onSelect,
   onFailure,
   command,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<{
-    select: (type: NodeType) => void;
+    select: (type: NodeType, admission: number | null) => void;
     command: (cmd: CameraCommand) => void;
   } | null>(null);
   const callbacks = useRef({ onSelect, onFailure });
   callbacks.current = { onSelect, onFailure };
-  const selection = useRef(selected);
-  selection.current = selected;
+  const selection = useRef({ selected, admission });
+  selection.current = { selected, admission };
   useEffect(() => {
     const container = host.current;
     if (!container) return;
@@ -217,16 +220,17 @@ export default function GraphScene({
       labels.setSize(width, height);
       request();
     };
-    const select = (type: NodeType) => {
+    const select = (type: NodeType, admission: number | null) => {
+      const { roots, connected } = graphSelection(view, type, admission);
       meshes.forEach((mesh, i) => {
-        const on = mesh.userData.type === type;
+        const on = roots.has(mesh.userData.id);
+        mesh.material.opacity = connected.has(mesh.userData.id) ? 1 : 0.35;
+        mesh.material.transparent = true;
         mesh.material.emissiveIntensity = on ? 0.4 : 0.02;
         mesh.scale.setScalar(on ? 1.17 : 1);
         nodeLabels[i].dataset.selected = String(on);
       });
-      const ids = new Set(
-        nodes.filter((n) => n.type === type).map((n) => n.id),
-      );
+      const ids = roots;
       edgeObjects.forEach(({ object, source, target }) => {
         object.traverse((o) => {
           if (o instanceof THREE.Mesh) {
@@ -303,7 +307,7 @@ export default function GraphScene({
     renderer.domElement.addEventListener("pointerup", pointerUp);
     renderer.domElement.addEventListener("webglcontextlost", contextLost);
     resize();
-    select(selection.current);
+    select(selection.current.selected, selection.current.admission);
     return () => {
       disposed = true;
       engine.current = null;
@@ -331,8 +335,8 @@ export default function GraphScene({
     };
   }, [view]);
   useEffect(() => {
-    engine.current?.select(selected);
-  }, [selected]);
+    engine.current?.select(selected, admission);
+  }, [selected, admission]);
   useEffect(() => {
     if (command) engine.current?.command(command);
   }, [command]);

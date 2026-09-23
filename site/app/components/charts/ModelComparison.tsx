@@ -2,11 +2,17 @@
 import { useState } from "react";
 import {
   METRIC_LABELS,
+  METRICS,
+  PRIMARY_METRICS,
+  DETAIL_METRICS,
   modelResults,
   representation,
   type Metric,
   type ObservationWindow,
 } from "../../lib/research";
+import MetricControls from "./MetricControls";
+import MetricTable from "./MetricTable";
+import PrecisionRecall from "./PrecisionRecall";
 import WindowToggle from "../WindowToggle";
 import styles from "./ModelComparison.module.css";
 export default function ModelComparison() {
@@ -17,18 +23,18 @@ export default function ModelComparison() {
   return (
     <div className={styles.wrap}>
       <div className="controls">
-        <div className="segmented" role="group" aria-label="Comparison metric">
-          {(Object.keys(METRIC_LABELS) as Metric[]).map((m) => (
-            <button
-              key={m}
-              aria-pressed={metric === m}
-              onClick={() => setMetric(m)}
-            >
-              {METRIC_LABELS[m]}
-            </button>
-          ))}
-        </div>
+        <MetricControls value={metric} onChange={setMetric} />
         <WindowToggle value={window} onChange={setWindow} />
+      </div>
+      <div className="metric-definition" aria-live="polite">
+        <strong>{METRIC_LABELS[metric]}</strong>
+        <p>{METRICS[metric].description}</p>
+        <span>
+          {METRICS[metric].threshold
+            ? "Heart failure class / fixed threshold 0.5"
+            : "Across classification thresholds"}{" "}
+          / Section 3.6.1
+        </span>
       </div>
       <div
         className={styles.chart}
@@ -45,6 +51,7 @@ export default function ModelComparison() {
             key={row.model}
             className={styles.row}
             data-lead={row[metric] === best}
+            data-subset={row.model === "GRU"}
           >
             <div className={styles.name}>
               {row.model}
@@ -64,8 +71,9 @@ export default function ModelComparison() {
         ))}
       </div>
       <p className="caption">
-        Higher is better. The highlighted row has the highest reported{" "}
-        {METRIC_LABELS[metric]}. The axis runs from 0 to 1.
+        Higher values indicate better performance on this measure. The highlight
+        marks the highest reported value for {METRIC_LABELS[metric]}.
+        Populations differ. The axis runs from 0 to 1.
       </p>
       <p className="note note--caveat" style={{ marginTop: "1.5rem" }}>
         The GRU uses a smaller, sequence-eligible population with a different
@@ -73,42 +81,34 @@ export default function ModelComparison() {
         with the other seven models; both AUROC and AUPRC need that context.
       </p>
       <details className="data-table">
-        <summary>View all reported values</summary>
-        <div
-          className="table-wrap"
-          tabIndex={0}
-          role="region"
-          aria-label="Reported model metrics"
-        >
-          <table>
-            <caption>
-              Core model results, {window === "12m" ? "12" : "18"} months.
-              Dissertation Table {window === "12m" ? "4.6" : "4.7"}.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Model</th>
-                <th scope="col">AUROC</th>
-                <th scope="col">AUPRC</th>
-                <th scope="col">Recall</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.model}>
-                  <th scope="row">
-                    {r.model}
-                    {r.model === "GRU" ? " (sequence subset)" : ""}
-                  </th>
-                  <td>{r.auroc.toFixed(4)}</td>
-                  <td>{r.auprc.toFixed(4)}</td>
-                  <td>{r.recall.toFixed(4)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <summary>View the five main metrics</summary>
+        <MetricTable
+          metrics={PRIMARY_METRICS}
+          rows={rows.map((r) => ({
+            label: r.model + (r.model === "GRU" ? " (sequence subset)" : ""),
+            values: r,
+          }))}
+          caption={`Core model results, ${window === "12m" ? "12" : "18"} months. Dissertation Table ${window === "12m" ? "4.6" : "4.7"}.`}
+        />
       </details>
+      <details className="data-table">
+        <summary>Specificity, accuracy and classification error</summary>
+        <p className="caption">
+          Threshold 0.5. Classification error is the only measure here where
+          lower is better. Tables 4.10 and 4.11 report these measures for the
+          full XGBoost and GRU models. Other models are marked as not reported
+          in these tables.
+        </p>
+        <MetricTable
+          metrics={DETAIL_METRICS.slice(5)}
+          rows={rows.map((r) => ({
+            label: r.model + (r.model === "GRU" ? " (sequence subset)" : ""),
+            values: r.model === "XGBoost" || r.model === "GRU" ? r : {},
+          }))}
+          caption={`Additional reported measures / ${window}`}
+        />
+      </details>
+      <PrecisionRecall rows={rows} window={window} />
     </div>
   );
 }

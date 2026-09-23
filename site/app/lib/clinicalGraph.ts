@@ -137,3 +137,25 @@ export function clinicalGraph(view: GraphView): {
   }
   return { nodes, links };
 }
+
+/** Selection is shared by WebGL and SVG so the fallback conveys the same relationships. */
+export function graphSelection(
+  view: GraphView,
+  type: NodeType,
+  admission: number | null,
+) {
+  const graph = clinicalGraph(view);
+  const roots = new Set(
+    view === "journey" && admission !== null
+      ? [`admission-${admission}`]
+      : graph.nodes.filter((n) => n.type === type).map((n) => n.id),
+  );
+  const connected = new Set(roots);
+  graph.links.forEach((l) => {
+    if (roots.has(l.source) || roots.has(l.target)) {
+      connected.add(l.source);
+      connected.add(l.target);
+    }
+  });
+  return { roots, connected };
+}

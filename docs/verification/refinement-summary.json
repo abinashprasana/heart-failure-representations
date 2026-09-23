@@ -1,0 +1,205 @@
+[
+  {
+    "report": "refinement-final-1.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-23T09:44:02.792Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 96,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2670.77085,
+    "tbt_ms": 55,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-final-2.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-23T09:44:14.033Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2723.0083,
+    "tbt_ms": 101,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-final-3.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-23T09:44:27.184Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2722.7101,
+    "tbt_ms": 143.99999999999977,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-home-1.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-23T09:42:43.903Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 94,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2689.7197,
+    "tbt_ms": 80,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-home-2.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-21T17:42:20.465Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2686.38425,
+    "tbt_ms": 228.5,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-home-3.json",
+    "url": "http://localhost:4311/",
+    "date": "2026-09-21T17:42:42.223Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 88,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2723.34825,
+    "tbt_ms": 278.0000000000002,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  },
+  {
+    "report": "refinement-lab.json",
+    "url": "http://localhost:4311/lab",
+    "date": "2026-09-23T09:45:35.857Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2409.85465,
+    "tbt_ms": 98,
+    "warnings": [],
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "throttlingMethod": "simulate"
+    }
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "report": "heart-home-1.json",
+    "url": "local static export",
+    "date": "2026-09-23T19:43:42.976Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2691.5029999999997,
+    "tbt_ms": 305,
+    "heartModelLoaded": true
+  },
+  {
+    "report": "heart-home-2.json",
+    "url": "local static export",
+    "date": "2026-09-23T19:44:01.568Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2709.3359499999997,
+    "tbt_ms": 265,
+    "heartModelLoaded": true
+  },
+  {
+    "report": "heart-home-3.json",
+    "url": "local static export",
+    "date": "2026-09-23T19:44:16.200Z",
+    "version": "13.5.0",
+    "scores": {
+      "performance": 85,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "cls": 0,
+    "lcp_ms": 2741.18995,
+    "tbt_ms": 443.0000000000002,
+    "heartModelLoaded": true
+  }
+]

@@ -1,3 +1,4 @@
+import Evaluation from "./components/Evaluation";
 import Hero from "./components/Hero";
 import RepresentationMorph from "./components/RepresentationMorph";
 import CohortFunnel from "./components/diagrams/CohortFunnel";
@@ -18,13 +19,14 @@ export default function Home() {
             <p className="eyebrow">The question</p>
             <h2>Does a richer patient history make a better model?</h2>
             <p className="lede" style={{ marginTop: "1.5rem" }}>
-              An aggregated record is straightforward to model. It also loses
-              the order of admissions and the connections between clinical
-              events.
+              Most heart failure risk models flatten a patient&apos;s history
+              into one row of features. That is easy to model, but it drops the
+              order of admissions and the links between clinical events.
             </p>
             <p>
               This research compares three representations using MIMIC-IV v3.1.
-              The core question is whether preserving that structure improves
+              None of the studies reviewed for this project compared all three
+              on one cohort. The core question is whether preserving that structure improves
               heart failure classification enough to justify the added
               complexity.
             </p>
@@ -45,8 +47,10 @@ export default function Home() {
               </p>
             </div>
             <p className="caption">
-              Retrospective risk-stratification research. Results describe the
-              study cohorts, not a validated clinical prediction service.
+              Retrospective risk-stratification research, for teams deciding
+              whether sequence or graph modelling is worth adopting on hospital
+              records. Results describe the study cohorts, not a
+              validated clinical prediction service.
             </p>
           </div>
         </div>
@@ -126,8 +130,9 @@ export default function Home() {
               <h3>Exclusion by admission identity</h3>
               <p>
                 Matching the index admission by <code>hadm_id</code> removes its
-                events regardless of their timestamps. The full pipeline was
-                rerun after this correction to measure its effect.
+                events regardless of their timestamps. Rerunning the full
+                pipeline afterwards moved AUROC by less than 0.01 for every
+                model and lowered AUPRC by 0.02 to 0.05.
               </p>
             </article>
             <article>
@@ -167,7 +172,7 @@ export default function Home() {
             <h2>
               Tree-based models
               <br />
-              led at both windows
+              led on AUROC
             </h2>
             <p>
               XGBoost has the highest AUROC at twelve months. Random Forest
@@ -175,6 +180,7 @@ export default function Home() {
               close together.
             </p>
           </div>
+          <Evaluation />
           <ModelComparison />
           <div className="insights">
             <article>
@@ -291,6 +297,28 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <section id="future">
+        <div className="shell split">
+          <div>
+            <p className="eyebrow">Next research steps</p>
+            <h2>Test beyond this cohort</h2>
+          </div>
+          <div>
+            <p>
+              External validation would test whether these results hold in
+              another hospital. Calibration would examine how well predicted
+              probabilities agree with observed outcomes and whether the 0.5
+              threshold is appropriate.
+            </p>
+            <p>
+              A relationship-aware temporal graph is a further direction:
+              learning from the admission sequence and clinical connections
+              together. This was proposed, not implemented, in the study.
+            </p>
+            <p className="caption">Source: Section 5.5.</p>
+          </div>
+        </div>
+      </section>
       <section id="try" className="closing">
         <div className="shell">
           <div>
@@ -333,7 +361,26 @@ export default function Home() {
                 Python, scikit-learn, XGBoost, SHAP, PyTorch, PyTorch Geometric,
                 gensim, Neo4j, and Graph Data Science.
               </p>
-              <p>Website built with Next.js, TypeScript, and Three.js.</p>
+              <p>
+                Website built with Next.js, TypeScript, and Three.js. Code,
+                pipeline and verification logs are on{" "}
+                <a href="https://github.com/abinashprasana/heart-failure-representations">
+                  GitHub
+                </a>
+                .
+              </p>
+              <p className="caption">
+                Heart: original illustrative model, drawn with reference to{" "}
+                <a href="https://commons.wikimedia.org/wiki/File:Blausen_0451_Heart_Anterior.png">
+                  Blausen Medical, anterior heart
+                </a>{" "}
+                (CC BY 3.0). Beat sequence after{" "}
+                <a href="https://www.nhlbi.nih.gov/health/heart/heart-beats">
+                  NHLBI, How the Heart Beats
+                </a>
+                ; the 72 bpm timing is a design setting. Anatomical
+                illustration, not study patient data or a medical simulation.
+              </p>
             </div>
           </div>
           <div className="credit">

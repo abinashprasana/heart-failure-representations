@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "node scripts/preview.cjs",
     "typecheck": "tsc --noEmit",
-    "verify:data": "node scripts/verify-data.cjs"
+    "verify:data": "node scripts/verify-data.cjs",
+    "heart:model": "node scripts/generate-heart.mjs",
+    "heart:poster": "python scripts/render-heart.py"
   },
   "dependencies": {
     "geist": "^1.7.2",

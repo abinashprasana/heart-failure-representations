@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import styles from "./Navigation.module.css";
 const links = [
   ["Overview", "/#question"],
@@ -10,6 +10,31 @@ const links = [
   ["Model lab", "/lab"],
 ];
 export default function Navigation() {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    if (location.pathname.startsWith("/lab")) {
+      setActive("Model lab");
+      return;
+    }
+    const targets = links
+      .filter(([, href]) => href.includes("#"))
+      .map(([name, href]) => ({
+        name,
+        el: document.getElementById(href.split("#")[1]),
+      }));
+    const observer = new IntersectionObserver(
+      () => {
+        const threshold = window.innerHeight * 0.45;
+        const current = targets
+          .filter((t) => t.el && t.el.getBoundingClientRect().top < threshold)
+          .at(-1);
+        setActive(current?.name ?? "Overview");
+      },
+      { rootMargin: "-15% 0px -50% 0px", threshold: 0 },
+    );
+    targets.forEach((t) => t.el && observer.observe(t.el));
+    return () => observer.disconnect();
+  }, []);
   const menu = useRef<HTMLDetailsElement>(null);
   return (
     <nav className={styles.nav} aria-label="Main navigation">
@@ -32,7 +57,11 @@ export default function Navigation() {
         </a>
         <div className={styles.desktop}>
           {links.map(([name, href]) => (
-            <a key={name} href={href}>
+            <a
+              key={name}
+              href={href}
+              aria-current={active === name ? "location" : undefined}
+            >
               {name}
             </a>
           ))}
@@ -53,6 +82,7 @@ export default function Navigation() {
               <a
                 key={name}
                 href={href}
+                aria-current={active === name ? "location" : undefined}
                 onClick={() => {
                   if (menu.current) menu.current.open = false;
                 }}

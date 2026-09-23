@@ -1,5 +1,6 @@
 import {
   clinicalGraph,
+  graphSelection,
   NODE_COLORS,
   type GraphView,
   type NodeType,
@@ -8,13 +9,16 @@ import styles from "./GraphResearch.module.css";
 export default function GraphFallback({
   view,
   selected,
+  admission,
   onSelect,
 }: {
   view: GraphView;
   selected: NodeType;
+  admission: number | null;
   onSelect: (type: NodeType) => void;
 }) {
   const { nodes, links } = clinicalGraph(view);
+  const { roots, connected } = graphSelection(view, selected, admission);
   const point = (id: string) => {
     const p = nodes.find((n) => n.id === id)!.position;
     return [400 + p[0] * 75, 255 - p[1] * 68];
@@ -51,15 +55,7 @@ export default function GraphFallback({
         return (
           <g
             key={i}
-            opacity={
-              nodes.some(
-                (n) =>
-                  n.type === selected &&
-                  (n.id === l.source || n.id === l.target),
-              )
-                ? 1
-                : 0.35
-            }
+            opacity={roots.has(l.source) || roots.has(l.target) ? 1 : 0.35}
           >
             <path
               d={
@@ -94,6 +90,7 @@ export default function GraphFallback({
         return (
           <g
             key={n.id}
+            opacity={connected.has(n.id) ? 1 : 0.4}
             onClick={() => onSelect(n.type)}
             style={{ cursor: "pointer" }}
           >
@@ -102,9 +99,9 @@ export default function GraphFallback({
               cy={y}
               r={view === "schema" ? 30 : 21}
               fill={NODE_COLORS[n.type]}
-              fillOpacity={n.type === selected ? 0.28 : 0.12}
+              fillOpacity={roots.has(n.id) ? 0.28 : 0.12}
               stroke={NODE_COLORS[n.type]}
-              strokeWidth={n.type === selected ? 2.5 : 1}
+              strokeWidth={roots.has(n.id) ? 2.5 : 1}
             />
             <circle cx={x} cy={y} r="5" fill={NODE_COLORS[n.type]} />
             <text

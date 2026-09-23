@@ -113,3 +113,55 @@
     grid-row: 1;
   }
 }
+
+.wrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+.name small {
+  font-size: 0.8125rem;
+}
+.row[data-subset="true"] {
+  border-top: 1px dashed var(--amber-500);
+  margin-top: 0.7rem;
+  padding-top: 1.25rem;
+}
+.row[data-subset="true"] .name small {
+  color: var(--amber-500);
+}
+.track {
+  height: 6px;
+}
+.bar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  background: var(--bone-100);
+}
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .track {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .axis {
+    margin-inline: 0;
+  }
+  .name small {
+    font-size: 0.75rem;
+    display: block;
+    margin: 0;
+  }
+}

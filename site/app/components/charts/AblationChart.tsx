@@ -2,17 +2,32 @@
 import { useState } from "react";
 import results from "../../../public/data/results.json";
 import WindowToggle from "../WindowToggle";
-import type { ObservationWindow } from "../../lib/research";
+import MetricControls from "./MetricControls";
+import MetricTable from "./MetricTable";
+import {
+  METRICS,
+  DETAIL_METRICS,
+  signedChange,
+  type Metric,
+  type ObservationWindow,
+} from "../../lib/research";
 import styles from "./AblationChart.module.css";
 export default function AblationChart() {
   const [window, setWindow] = useState<ObservationWindow>("18m");
+  const [metric, setMetric] = useState<Metric>("auroc");
   const rows = window === "12m" ? results.ablation_12m : results.ablation_18m;
   return (
     <figure className={styles.figure}>
       <div className="controls">
-        <p className={styles.measure}>AUROC / medication features removed</p>
+        <MetricControls value={metric} onChange={setMetric} />
         <WindowToggle value={window} onChange={setWindow} />
       </div>
+      <p className="metric-definition">
+        {METRICS[metric].description}{" "}
+        {METRICS[metric].threshold
+          ? "Fixed threshold: 0.5."
+          : "Across classification thresholds."}
+      </p>
       <div className={styles.rows}>
         {["XGBoost", "GRU"].map((name) => {
           const a = rows.find(
@@ -27,39 +42,39 @@ export default function AblationChart() {
               <div className={styles.values}>
                 <div>
                   <span>With medications</span>
-                  <strong>{a.auroc.toFixed(4)}</strong>
+                  <strong>{a[metric].toFixed(4)}</strong>
                 </div>
                 <span className={styles.arrow} aria-hidden="true">
                   →
                 </span>
                 <div>
                   <span>Without medications</span>
-                  <strong>{b.auroc.toFixed(4)}</strong>
+                  <strong>{b[metric].toFixed(4)}</strong>
                 </div>
                 <div className={styles.delta}>
-                  <span>Change in AUROC</span>
-                  <strong>−{(a.auroc - b.auroc).toFixed(4)}</strong>
+                  <span>Change in {METRICS[metric].label}</span>
+                  <strong>{signedChange(a[metric], b[metric])}</strong>
                 </div>
               </div>
               <div
                 className={styles.track}
                 role="img"
-                aria-label={`${name}: AUROC ${a.auroc.toFixed(4)} with medications and ${b.auroc.toFixed(4)} without. Axis 0 to 1.`}
+                aria-label={`${name}: ${METRICS[metric].label} ${a[metric].toFixed(4)} with medications and ${b[metric].toFixed(4)} without. Axis 0 to 1.`}
               >
                 <span
                   className={styles.range}
                   style={{
-                    left: `${b.auroc * 100}%`,
-                    width: `${(a.auroc - b.auroc) * 100}%`,
+                    left: `${Math.min(a[metric], b[metric]) * 100}%`,
+                    width: `${Math.abs(a[metric] - b[metric]) * 100}%`,
                   }}
                 />
                 <span
                   className={styles.without}
-                  style={{ left: `${b.auroc * 100}%` }}
+                  style={{ left: `${b[metric] * 100}%` }}
                 />
                 <span
                   className={styles.with}
-                  style={{ left: `${a.auroc * 100}%` }}
+                  style={{ left: `${a[metric] * 100}%` }}
                 />
               </div>
               <div className={styles.axis}>
@@ -71,10 +86,22 @@ export default function AblationChart() {
           );
         })}
       </div>
+      <details className="data-table">
+        <summary>All eight ablation measures</summary>
+        <MetricTable
+          metrics={DETAIL_METRICS}
+          rows={rows.map((r) => ({
+            label: `${r.model} / ${r.medication} medications`,
+            values: r,
+          }))}
+          caption={`Medication ablation / Table ${window === "12m" ? "4.10" : "4.11"}`}
+        />
+      </details>
       <figcaption className="caption">
         Both models were retrained without medication-derived features. Filled
         markers show the full feature set; hollow markers show the ablation.
-        Source: Table {window === "12m" ? "4.10" : "4.11"}.
+        Change = without minus with. Source: Table{" "}
+        {window === "12m" ? "4.10" : "4.11"}.
       </figcaption>
     </figure>
   );

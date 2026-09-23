@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FeatureCells from "./diagrams/FeatureCells";
 import styles from "./RepresentationMorph.module.css";
 const VIEWS = [
@@ -40,6 +40,18 @@ const nodes = [
 export default function RepresentationMorph() {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const panels = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = panels.current[active]?.animate(
+      [
+        { opacity: 0.65, transform: "translateY(6px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      { duration: 200, easing: "ease-out" },
+    );
+    return () => animation?.cancel();
+  }, [active]);
   return (
     <div className={styles.explorer}>
       <div
@@ -78,6 +90,9 @@ export default function RepresentationMorph() {
       {VIEWS.map((v, i) => (
         <div
           key={v.name}
+          ref={(element) => {
+            panels.current[i] = element;
+          }}
           hidden={active !== i}
           role="tabpanel"
           id={`representation-panel-${i}`}
@@ -110,8 +125,33 @@ export default function RepresentationMorph() {
                 ry="165"
                 fill={`url(#rep-halo-${i})`}
               />
+              <g aria-hidden="true" opacity=".3" fill="none" stroke="#718797">
+                <ellipse cx="305" cy="185" rx="268" ry="135" />
+                <path d="M35 185H55M555 185H575M305 40V58M305 312V330" />
+              </g>
               {i === 0 && (
                 <g>
+                  <rect
+                    x="103"
+                    y="14"
+                    width="400"
+                    height="308"
+                    rx="12"
+                    fill="#17212b"
+                    stroke="#718797"
+                    opacity=".25"
+                    transform="rotate(-5 305 175)"
+                  />
+                  <rect
+                    x="110"
+                    y="16"
+                    width="389"
+                    height="306"
+                    rx="10"
+                    fill="#10171f"
+                    stroke="#718797"
+                    opacity=".55"
+                  />
                   <FeatureCells
                     id="representation-cell"
                     x={120}
