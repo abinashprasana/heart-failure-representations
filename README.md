@@ -1,22 +1,46 @@
 <div align="center">
 
-# 🫀 Heart Failure Risk: Three Ways to Describe a Patient
+<a href="https://heart-failure-representations.vercel.app/">
+  <img src="site/public/brand/readme-banner.svg" width="100%" alt="The Glass Heart. Predicting heart failure from hospital histories." />
+</a>
 
-**A controlled comparison of aggregated, sequential, and graph-based patient representations on MIMIC-IV v3.1.**
+# 🫀 Predicting Heart Failure from Hospital Histories
+
+**Comparing Aggregated, Sequential, and Graph-Based Patient Representations for Heart Failure Risk Stratification Using MIMIC-IV**
+
+🎓 MSc dissertation · Dublin Business School · 2026
 
 Eight models, two observation windows, one medication ablation, and a data leakage
 bug that had to be found before any of the numbers meant anything.
 
+[![Live site](https://img.shields.io/badge/🫀_Live_Site-Open_The_Glass_Heart-B3182F?style=for-the-badge)](https://heart-failure-representations.vercel.app/)
+[![Model lab](https://img.shields.io/badge/🧪_Model_Lab-Try_a_prediction-D4213D?style=for-the-badge)](https://heart-failure-representations.vercel.app/lab)
+
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Next.js](https://img.shields.io/badge/Next.js-Static%20Export-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Browser%20Inference-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![Deployment](https://img.shields.io/badge/Deployment-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://heart-failure-representations.vercel.app/)
-[![AUROC](https://img.shields.io/badge/Best%20AUROC-0.9545-2ea44f?style=for-the-badge)](README.md#-results)
-[![Status](https://img.shields.io/badge/Status-Completed-2ea44f?style=for-the-badge)](README.md#-verification)
+[![PyTorch](https://img.shields.io/badge/PyTorch-GRU_·_GraphSAGE-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Baselines-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
+[![Neo4j](https://img.shields.io/badge/Neo4j-Clinical_Graph-4581C3?style=for-the-badge&logo=neo4j&logoColor=white)](https://neo4j.com)
+[![Next.js](https://img.shields.io/badge/Next.js-Static_Export-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Browser_Inference-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![WebGL](https://img.shields.io/badge/WebGL2-Live_Liquid-990000?style=for-the-badge&logo=webgl&logoColor=white)](#-inside-the-website)
+[![Vercel](https://img.shields.io/badge/Deployment-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://heart-failure-representations.vercel.app/)
+
+[![AUROC](https://img.shields.io/badge/🏆_Best_AUROC-0.9545-2ea44f?style=for-the-badge)](#-results)
+[![Recall](https://img.shields.io/badge/🎯_Best_Recall-0.9461-2ea44f?style=for-the-badge)](#-results)
+[![Status](https://img.shields.io/badge/✅_Status-Completed-2ea44f?style=for-the-badge)](#-verification)
 
 <br/>
 
-*MIMIC-IV v3.1 · PhysioNet DUA · 9,371 and 11,496 patients · No patient data in this repo*
+🔐 *MIMIC-IV v3.1 · PhysioNet DUA · 9,371 and 11,496 patients · No patient data in this repo*
+
+[📖 About](#-what-this-project-is) ·
+[🧠 Representations](#-the-three-representations) ·
+[📊 Results](#-results) ·
+[👥 Same patients](#-same-patients-a-later-check) ·
+[🔍 The leak](#-the-leakage-bug) ·
+[🫀 The website](#-inside-the-website) ·
+[⚙️ Run it](#️-how-to-run) ·
+[⚠️ Limits](#️-limitations)
 
 </div>
 
@@ -34,10 +58,10 @@ That seemed like it should cost something. So I built the alternatives and measu
 The same patients, the same features, the same evaluation, described three different ways.
 As an aggregated vector, which is what the five non-temporal baselines and the FT-Transformer
 read. As an ordered run of admissions, which is what the GRU reads. And as a node in a patient
-similarity graph, which is what GraphSAGE reads. Nobody in the literature I reviewed had put
+similarity graph, which is what GraphSAGE reads. None of the studies I reviewed had put
 all three against each other on one cohort, which is the part I think is worth something.
 
-The answer surprised me. Representation barely mattered. A well-engineered flat vector with a
+The shape of the history mattered less than I expected. A well-engineered flat vector with a
 tree-based model on top of it stayed the strongest and most consistent result at both windows, and
 the structurally cleverer models never quite caught it.
 
@@ -45,9 +69,10 @@ If you're deciding whether sequence or graph models are worth their extra comple
 hospital records, this is the comparison I went looking for and couldn't find. The whole
 pipeline is included, so you can check how the numbers were made, not just what they are.
 
-There's a website too, a static Next.js build with hand-drawn diagrams, an illustrative beating
-heart in the hero, and an XGBoost model that runs in your browser, so you can poke at a
-prediction instead of reading a table about one.
+There's a website too, called **The Glass Heart**. A patient's history is ruby liquid in clear
+glass, and you follow it through the study: three vessels, a leaking valve, a clinical graph you
+can turn, and one bead for every test patient. An XGBoost model also runs in your browser, so you
+can poke at a prediction instead of reading a table about one.
 
 ---
 
@@ -64,7 +89,7 @@ prediction instead of reading a table about one.
 Best AUROC is XGBoost at the 12-month window. Best recall is GraphSAGE at 18 months, which is
 arguably the more useful number for a screening tool, since missing a patient at risk costs
 more than flagging one who is not. Every figure on this page traces back to a table in the
-dissertation, and the site's own copies are checked by `npm run verify:data`.
+dissertation unless it says otherwise, and the site's own copies are checked by `npm run verify:data`.
 
 ---
 
@@ -90,7 +115,7 @@ dissertation, and the site's own copies are checked by `npm run verify:data`.
 </div>
 
 The steepest drop in that funnel is not the heart failure identification step. It's the
-two-admission eligibility rule. 31,369 patients carry a heart failure code and only 2,520 of
+two-admission eligibility rule, which applies to cases only. 31,369 patients carry a heart failure code and only 2,520 of
 them have enough recorded history before diagnosis to enter the 12-month cohort, because most
 have zero or one admission on file beforehand. Matching then expands those cases back out 3:1.
 
@@ -182,40 +207,35 @@ together, so every model starts from a feature space already tilted heavily towa
 history. Four labs (fibrinogen, blood-gas glucose, calcium and band count) failed the
 missingness filter and survive only as a tested flag.
 
-A second, structurally different graph lives in Neo4j: a heterogeneous patient journey graph
-with six node types (Patient, Admission, Condition, Drug, Observation, Outcome) where Admission
-is the hub and everything else hangs off it. It was built for storage, querying and visual
-inspection rather than as training input for the primary graph result. HashGNN was run against
-it as an exploratory comparison.
+A second, structurally different graph lives in Neo4j: a patient journey graph with six node
+types, where Admission is the hub and everything else hangs off it. It was built for storage,
+querying and visual inspection rather than as training input for the primary graph result.
+HashGNN was run against it as an exploratory comparison.
 
 ---
 
 ## 🕸️ Interactive Graph Explorer
 
-The live site renders that Neo4j graph rather than just describing it. A Three.js scene shows
-the six node types either as a schema (every node type once, with the relationships between
-them) or as an illustrative journey (one patient's chain of admissions, each linked to its
-recorded conditions, drugs and observations). Clicking a node type highlights it and shows the
-description that node carries in the graph; the camera rotates, zooms and resets on request.
+The live site draws that Neo4j graph in 3D glass. Each kind of node is a bead half full of liquid,
+and light runs along every link in the direction it points. You can see the schema (each node type
+once) or an illustrative journey (one invented chain of admissions with its conditions, drugs and
+observations). Pick a node type to read what it does. The view turns, zooms and resets.
 
 <div align="center">
 
-| Node type | Role in the graph |
-|:---|:---|
-| 🧑 Patient | Links out to its own admissions through `HAS_ADMISSION`. No direct patient to patient edge in this graph, that similarity link belongs to GraphSAGE instead. |
-| 🏥 Admission | The centre of each stay. Every other node type connects here, and `NEXT` chains successive admissions for the same patient. |
-| 🩺 Condition | Diagnosis categories recorded during an admission, connected through `HAS_CONDITION`. |
-| 💊 Drug | Medication categories connected through `HAS_DRUG`. |
-| 🧪 Observation | Recorded measurements attached to an admission. |
-| 🎯 Outcome | The endpoint the admission is linked to. |
+| Node type | Loaded at 12m | Role in the graph |
+|:---|:---:|:---|
+| 🧑 Patient | 3,716 | Links to its own admissions through `HAS_ADMISSION`. There is no patient to patient edge here. That similarity link belongs to GraphSAGE. |
+| 🏥 Admission | 9,391 | The centre of each stay. Every other node type connects here, and `NEXT` leads to the same patient's following admission. |
+| 🩺 Condition | 130 | Diagnosis categories recorded during an admission, through `HAS_CONDITION`. |
+| 💊 Drug | 14 | Medication categories, through `HAS_DRUG`. |
+| 🧪 Observation | 15 | Lab measurements attached to an admission, through `HAS_OBSERVATION`. |
+| 🎯 Outcome | 2 | The label the admission is linked to, through `HAS_OUTCOME`. |
 
 </div>
 
-WebGL is not assumed to be available. With it disabled, with reduced motion requested, or with
-the Three.js chunk itself failing to load, the site falls back to an equivalent SVG rendering of
-the same six node types and the same relationships, so the graph's structure stays legible
-either way. All three fallback paths are checked and screenshotted in
-[docs/UI_VERIFICATION.md](docs/UI_VERIFICATION.md).
+The totals come from the loading script's own summary for the twelve-month graph, not from a
+dissertation table. If 3D isn't available, the same nodes and links appear as a flat drawing.
 
 ---
 
@@ -240,19 +260,44 @@ Measured on the held-out test split at both windows.
 
 **RQ1, does a richer representation win?** No, not outright. XGBoost and Random Forest finish
 in what is effectively a dead heat, XGBoost ahead at twelve months and Random Forest ahead by
-0.0001 at eighteen. GraphSAGE and the FT-Transformer sit about a percentage point behind that
-pair. The added structure did not pay for itself on this cohort.
+0.0001 at eighteen. GraphSAGE and the FT-Transformer finish within about 1.1 percentage points of
+the leader. The added structure did not pay for itself on this cohort.
 
 > ⚠️ **Read the GRU row with its population in mind.** It trains and is evaluated on the
-> sequence-eligible subset, roughly half the cohort, where heart failure prevalence is close to
-> 50% rather than the 27% the other seven models see. AUPRC is the fairer comparison there, and
-> on AUPRC the gap narrows a lot: 0.7893 against XGBoost's 0.8536 at twelve months, and 0.8199
-> against 0.8361 at eighteen. Its lower AUROC is not a straight ranking against the others.
+> sequence-eligible subset, roughly half the cohort, where about 58% of patients have heart
+> failure at twelve months and 55% at eighteen, rather than the 27% the other seven models see.
+> Neither its AUROC nor its AUPRC is a like-for-like ranking against them. The next section
+> scores XGBoost on the GRU's own patients.
 
-GraphSAGE finds more actual cases than anything else, recall 0.9446 and 0.9461. The
+GraphSAGE finds more actual cases than anything else, recall 0.9446 and 0.9461. It also raises
+more false alarms: about a third of the people it flags don't carry the label. The
 FT-Transformer overfits this feature set quickly and stops early at both windows, which is
 roughly what the tabular deep learning literature predicts for an attention model on a dataset
 this size.
+
+---
+
+## 👥 Same Patients: a Later Check
+
+> 📌 I added this after submitting the dissertation. It isn't one of its results.
+
+Cases needed two admissions in the window and controls didn't. So 73% of the twelve-month test
+controls have no admission in the window at all (69.5% at eighteen), and a model can partly score
+well by noticing who has a record. The GRU never sees those easier patients. I retrained XGBoost
+with the study's settings and scored it on the GRU's test patients only.
+
+<div align="center">
+
+| Window | XGBoost, everyone | XGBoost, GRU's patients (95% interval) | GRU, same patients |
+|:---:|:---:|:---:|:---:|
+| 12m | 0.956 | **0.838** (0.806 to 0.868) | **0.809** |
+| 18m | 0.955 | **0.850** (0.821 to 0.875) | **0.845** |
+
+</div>
+
+Most of the GRU's gap comes from who was tested. On the same people the two are close, and the
+GRU's score falls inside XGBoost's interval both times. The script is
+[`scripts/check_population.py`](scripts/check_population.py). It needs the restricted data to run.
 
 ---
 
@@ -284,9 +329,13 @@ The fix resolves each patient's index admission by matching `hadm_id` directly a
 event carrying that identifier, regardless of its timestamp. It's applied to prescriptions,
 laboratory results and the GRU's admission sequences alike.
 
-Re running the whole pipeline afterwards moved AUROC by less than 0.01 for every model and
-dropped AUPRC by 0.02 to 0.05, which is the signature you'd expect from removing a real leak
-that only affected a minority of rows. Not a collapse, but not nothing either.
+Rerunning the whole pipeline afterwards moved AUROC by less than 0.01 for every model and
+dropped AUPRC by roughly 0.02 to 0.05 for most. On AUROC alone I might have missed it. These
+before and after figures come from my project records rather than a dissertation table.
+
+There was a second shortcut. The GRU was also being told how long before the index date each
+admission happened, which explained most of its early lead, and no other model had that. I took
+it out (Section 3.5.2).
 
 One related discipline, and one disclosed inconsistency. Every feature selection threshold
 (drugs used by at least 50 patients, ICD roots in at least 5% of cases) is fitted on the
@@ -328,9 +377,10 @@ SHAP attributes each classification back to the features behind it: exact TreeSH
 and an approximate expected gradients method for the GRU, since exact Shapley values are not
 tractable for a recurrent architecture.
 
-The two rankings correlate positively at both windows, and both put polypharmacy count near the
-top, despite one reading an aggregated summary and the other reading admissions in sequence.
-Twelve month top three:
+XGBoost leans on drugs. The GRU pays more attention to lab results and gender. Both put
+polypharmacy count near the top. Only four features appear in both top fifteens at each window.
+Those four rank much alike (Spearman 0.80), but four is too few to mean anything statistically.
+Twelve-month top three:
 
 <div align="center">
 
@@ -342,13 +392,39 @@ Twelve month top three:
 
 </div>
 
-The FT-Transformer's attention weights do not share that agreement. They came out close to
-uniform, roughly 1.32 to 1 across the feature set, which says more about attention as an
-interpretability proxy than about whether its classifications are any good.
+The FT-Transformer's attention weights told me almost nothing. They came out close to uniform,
+1.28 to 1 at twelve months, which says more about attention as an explanation than about whether
+its classifications are any good.
 
 A rank is not a cause. A feature landing near the top of a SHAP ranking says the model leaned on
 it, not that changing it would change a real patient's risk, and none of this is presented as a
 treatment target.
+
+---
+
+## 🫀 Inside the Website
+
+<div align="center">
+
+| | Section | What you can do |
+|:---:|:---|:---|
+| 🫀 | **Opening** | Watch a glass heart fill and beat |
+| 💧 | **The question** | See one drop become a pool, a line of visits, then one patient among others |
+| ⚗️ | **Three vessels** | Pour the same history into three kinds of glass |
+| 👥 | **Who is in the study** | Follow the cohort in glass tubes drawn to scale |
+| 🚰 | **The leak** | Switch the filter and see the valve stop a drop from the wrong side |
+| 🕸️ | **Clinical graph** | Turn the Neo4j graph and follow an admission |
+| 📊 | **Results** | Compare all eight models on five metrics, full scale or close up |
+| 🔴 | **Same patients** | Take away the patients the GRU never saw |
+| 💊 | **Medication** | Take the drug history away and watch the level drop |
+| 🧪 | **Model lab** | Draw an invented patient, edit it, and get a prediction in your browser |
+
+</div>
+
+The liquid is simulated live in WebGL2, with no video. "Stop motion" in the menu stills the whole
+site, and it respects your device's reduced-motion setting. Without WebGL every section still
+works, using still pictures and flat drawings. The glass photographs are AI-generated
+illustrations. Sources are in [ATTRIBUTION.txt](site/public/art/ATTRIBUTION.txt).
 
 ---
 
@@ -363,44 +439,47 @@ hf-prediction-showcase/
 │
 ├── 📂 site/                           Next.js 16 static export, the research website
 │   ├── app/
-│   │   ├── page.tsx                   the research page, twelve sections
+│   │   ├── page.tsx                   the research page
 │   │   ├── layout.tsx                 fonts, metadata, skip link
+│   │   ├── globals.css                colours, type, dark gallery and ivory sheets
+│   │   ├── not-found.tsx              the page for wrong addresses
 │   │   ├── 📂 components/
-│   │   │   ├── Hero.tsx               headline result readout
-│   │   │   ├── HeartVisual.tsx        heart poster, playback controls, lazy 3D loading
-│   │   │   ├── HeartScene.tsx         Three.js heartbeat, morph targets, one render loop
-│   │   │   ├── Navigation.tsx         section navigation and mobile disclosure
-│   │   │   ├── RepresentationMorph.tsx   the three representations, tabbed
-│   │   │   ├── WindowToggle.tsx       shared 12m / 18m control
-│   │   │   ├── 📂 diagrams/           cohort funnel, feature schema, leakage timeline
-│   │   │   ├── 📂 charts/             model comparison, ablation, feature rankings
-│   │   │   └── 📂 graph/              Three.js clinical graph, SVG fallback, error boundary
+│   │   │   ├── Hero.tsx               headline and opening scene
+│   │   │   ├── Logo.tsx               the animated logo
+│   │   │   ├── Navigation.tsx         section navigation and mobile menu
+│   │   │   ├── MotionSwitch.tsx       stills every scene at once
+│   │   │   ├── 📂 glass/              WebGL2 scenes, fluid simulation, shaders
+│   │   │   ├── 📂 diagrams/           cohort tubes, window study, feature schema
+│   │   │   ├── 📂 charts/             model comparison, precision and recall, rankings
+│   │   │   └── 📂 graph/              3D glass clinical graph and its flat version
 │   │   ├── 📂 lib/
 │   │   │   ├── research.ts            typed result tables with dissertation references
 │   │   │   ├── clinicalGraph.ts       six node Neo4j schema and illustrative journey
 │   │   │   ├── xgboost.ts             browser-side tree traversal
-│   │   │   ├── naming.ts              ICD, drug and lab labels lifted from the pipeline
-│   │   │   └── heartbeat.ts           72 bpm illustrative atrial and ventricular timing
+│   │   │   ├── naming.ts              ICD, drug and lab labels
+│   │   │   └── heartbeat.ts           72 bpm illustrative timing
 │   │   └── 📂 lab/                    the synthetic model lab
-│   ├── 📂 public/data/                exported models, synthetic patients, result tables
-│   ├── 📂 public/models/              heart GLB, static poster and ATTRIBUTION.txt
+│   ├── 📂 public/
+│   │   ├── art/                       glass stills and ATTRIBUTION.txt
+│   │   ├── brand/                     logo files, icons and the banner above
+│   │   ├── data/                      exported models, synthetic patients, result tables
+│   │   └── models/                    the earlier hero heart, no longer shown
 │   ├── 📂 scripts/
 │   │   ├── preview.cjs                gzip-enabled local static preview
-│   │   ├── generate-heart.mjs         builds the heart model from authored geometry
-│   │   ├── render-heart.py            renders the poster from that model
-│   │   └── verify-data.cjs            checks browser inference and every displayed number
+│   │   └── verify-data.cjs            checks browser inference and the displayed numbers
 │   └── package.json
 │
 ├── 📂 scripts/
+│   ├── check_population.py            the same-patients check, needs MIMIC-IV
 │   └── export_for_web.py              builds the demo model and verifies it against XGBoost
 │
 ├── 📂 pipeline_source/                the real research pipeline, 01 to 10 plus both notebooks
 ├── 📂 static_results/                 aggregate figures and CSVs from the real study
 ├── 📂 docs/
 │   ├── methodology.md                 long-form methodology writeup
-│   ├── UI_VERIFICATION.md             the check log for the website
-│   ├── REFINEMENT_VERIFICATION.md     metric, layout and beating-heart checks
-│   └── verification/                  fallback screenshots and Lighthouse summary
+│   ├── GLASS_HEART_VERIFICATION.md    the check log for the current website
+│   ├── *_VERIFICATION.md              logs from the earlier versions
+│   └── verification/                  reports from the earlier versions
 │
 └── 📂 legacy/streamlit-prototype/     earlier Streamlit prototype, kept for reference
     ├── app/                           the Streamlit app itself, not runnable from the live site
@@ -467,21 +546,6 @@ Python model ever disagree by more than 1e-5, the export fails.
 </details>
 
 <details>
-<summary>🫀 Regenerate the hero heart</summary>
-
-```bash
-cd site
-npm run heart:model     # writes public/models/heart-anatomical.glb
-npm run heart:poster    # writes public/models/heart-poster.webp, needs numpy and Pillow
-```
-
-The heart is original geometry drawn with Blausen's anterior illustration as a visual
-reference and NHLBI's description of the heartbeat for the motion. The 72 bpm timing is a
-design choice, not a measurement. It's an illustration and has nothing to do with the study data.
-
-</details>
-
-<details>
 <summary>🔬 The original research pipeline</summary>
 
 `pipeline_source/` runs in numbered order, 01 through 10, with the two notebooks doing the
@@ -506,20 +570,19 @@ research values against the typed tables.
 | Check | Result |
 |:---|:---|
 | 🔢 Displayed research values | 80 core metrics (Tables 4.6, 4.7), 64 ablation values (4.10, 4.11) and 12 secondary values all match |
-| 🧮 Browser inference against saved predictions | 800 of 800, largest difference 0.00000502 |
-| 🏆 Lighthouse, `/` | 90 performance (median of three), 100 accessibility, 100 best practices, 100 SEO |
-| 🏆 Lighthouse, `/lab` | 97 performance, 100 accessibility, 100 best practices, 100 SEO |
-| 📐 Layout | No horizontal overflow at 360, 390, 768, 1280 and 1440 CSS pixels |
-| ♿ Fallbacks | WebGL disabled, reduced motion, and blocked Three.js chunk all fall back to the SVG graph; the heart keeps its static poster |
+| 🔴 Bead scene | The beads add up to the published test splits, 1,406 and 1,725 |
+| 🧮 Browser inference against saved predictions | 800 of 800, largest difference 0.00000678 |
+| 🏆 Lighthouse, `/` | 87 to 93 performance across runs, 100 accessibility, 100 best practices, 100 SEO |
+| 🏆 Lighthouse, `/lab` | 100 in all four |
+| 📐 Layout | No sideways scrolling at 320, 390, 768, 1024, 1440 and 1920 CSS pixels |
+| ⌨️ Keyboard | Every stop shows its focus ring, and none hides under the menu |
+| ♿ Fallbacks | WebGL off and reduced motion both checked. The page stays readable and usable |
 
 </div>
 
-Full logs, including what was not tested, are in [docs/UI_VERIFICATION.md](docs/UI_VERIFICATION.md)
-and [docs/REFINEMENT_VERIFICATION.md](docs/REFINEMENT_VERIFICATION.md). The home page score
-dropped from the mid-90s once the hero heart started animating on its own; with the 3D blocked
-the same page scores 99, so the gap is the cost of loading three.js. Lighthouse numbers come
-from simulated-mobile runs on a local gzip preview, and hosting and network conditions will
-move them.
+The full log, including what was not tested, is in
+[docs/GLASS_HEART_VERIFICATION.md](docs/GLASS_HEART_VERIFICATION.md). Lighthouse numbers come from
+simulated-mobile runs on a local preview, and hosting and network conditions will move them.
 
 ---
 
@@ -529,17 +592,21 @@ Every result comes from held-out splits of one American academic medical centre'
 external validation cohort available. The margins above are evidence for this cohort and not a
 generalising claim.
 
-The GRU is not evaluated on the same population as the other seven models. It needs in-window
-admission history to form a sequence and roughly half the cohort has none, which leaves it with
-a smaller and much more heart failure heavy evaluation set. That is why AUPRC is weighted over
-AUROC whenever it's compared against the rest.
+Cases have more recorded history than controls, because only cases needed two admissions in the
+window. Part of every full-cohort score reflects having a record at all. The GRU needs in-window
+history to form a sequence and roughly half the cohort has none, so its scores and the others'
+aren't like for like.
+
+Preparation was uneven in places. The similarity graph uses Euclidean distance at twelve months and
+cosine at eighteen. GraphSAGE also sees validation and test patients' features, though not their
+labels, while it trains.
 
 The sequence and graph representations were never combined. Their input structures are
 genuinely incompatible and joining them would need a temporal graph network, which was out of
 scope.
 
 The Neo4j HashGNN result is exploratory. It trains on generated node features and a different
-eligible population, so its lower AUROC (0.6322 to 0.6848 across models and windows) is
+eligible population, so its lower AUROC (0.6265 to 0.6848 across models and windows) is
 confounded rather than a settled answer about whether graph construction method matters.
 
 All eight models classify at an uncalibrated 0.5 threshold, and differences between them are
@@ -581,5 +648,8 @@ inform care for any real person. Full statement in [DATA_DISCLOSURE.md](DATA_DIS
 **Abinash Prasana Selvanathan**
 
 MSc Artificial Intelligence, Dublin Business School. Full dissertation available on request.
+
+[![Live site](https://img.shields.io/badge/🫀_Live_Site-Visit-B3182F?style=for-the-badge)](https://heart-failure-representations.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-abinashprasana-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abinashprasana)
 
 *If you found this useful, feel free to ⭐ star the repo.*

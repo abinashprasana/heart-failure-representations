@@ -58,8 +58,7 @@ inconsistency, not a leakage risk, since it only affects which columns exist.
 - XGBoost: exact TreeSHAP (`shap.TreeExplainer`), the primary evidence throughout, and the
   technique reused live in this repo's demo.
 - GRU: `shap.GradientExplainer` via a custom wrapper, averaged over the admission axis.
-- FT-Transformer: CLS attention examined but found near-uniform (1.32:1 ratio across 199
-  features) — treated as secondary/unreliable; SHAP remains primary evidence.
+- FT-Transformer: CLS attention examined but found near-uniform (1.28:1 at twelve months) — treated as secondary/unreliable; SHAP remains primary evidence.
 
 ## 6. Population-split decision (Option A)
 
