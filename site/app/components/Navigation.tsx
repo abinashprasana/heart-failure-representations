@@ -1,11 +1,14 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import Logo from "./Logo";
+import MotionSwitch from "./MotionSwitch";
 import styles from "./Navigation.module.css";
 const links = [
-  ["Overview", "/#question"],
-  ["Methods", "/#representations"],
-  ["Graph research", "/#graph-research"],
+  ["The question", "/#question"],
+  ["Three vessels", "/#representations"],
+  ["The leak", "/#leakage"],
+  ["Clinical graph", "/#graph-research"],
   ["Results", "/#results"],
   ["Conclusions", "/#conclusions"],
   ["Model lab", "/lab"],
@@ -28,7 +31,7 @@ export default function Navigation() {
       const current = targets
         .filter((t) => t.el && t.el.getBoundingClientRect().top < threshold)
         .at(-1);
-      setActive(current?.name ?? "Overview");
+      setActive(current?.name ?? "");
     };
     update();
     addEventListener("scroll", update, { passive: true });
@@ -38,21 +41,9 @@ export default function Navigation() {
   return (
     <nav className={styles.nav} aria-label="Main navigation">
       <div className={`shell ${styles.inner}`}>
-        <a href="/" className={styles.brand} aria-label="HF / Research home">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M2 12h5l3-7 4 14 3-7h5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
-          HF / Research
+        <a href="/" className={styles.brand} aria-label="The Glass Heart, home">
+          <Logo size={34} />
+          The Glass Heart
         </a>
         <div className={styles.desktop}>
           {links.map(([name, href]) => (
@@ -65,6 +56,7 @@ export default function Navigation() {
             </a>
           ))}
         </div>
+        <MotionSwitch className={styles.motion} />
         <details
           ref={menu}
           className={styles.mobile}

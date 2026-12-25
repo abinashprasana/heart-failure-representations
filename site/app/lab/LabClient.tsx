@@ -113,31 +113,25 @@ export default function LabClient() {
       </a>
       <div className={styles.heading}>
         <div>
-          <p className="eyebrow">Model lab</p>
-          <h1>
-            A prediction you
-            <br />
-            can inspect
-          </h1>
+          <h1>Fill the glass yourself</h1>
         </div>
         <p>
-          Draw a synthetic patient, adjust a few inputs, and see how the model
-          responds. Everything runs in your browser.
+          Pick an invented patient, change a few details, and see what the model
+          makes of it. Nothing leaves your browser.
         </p>
       </div>
       <div className={styles.banner}>
-        <strong>Synthetic patients only</strong>
+        <strong>Nobody here is real</strong>
         <p>
-          This model was trained on generated patients matching the study&apos;s
-          195-feature schema. It is a demonstration of the inference and
-          explanation methods, not the model evaluated on MIMIC-IV. It is not a
-          clinical tool.
+          I trained this model on generated patients with the study&apos;s 195
+          features. It shows how the method works. It isn&apos;t the model I
+          tested on MIMIC-IV, and it isn&apos;t a clinical tool.
         </p>
       </div>
       <div className="controls">
         <div className={styles.patientActions}>
           <button className="btn btn--primary" onClick={draw} disabled={!data}>
-            Draw another patient <span aria-hidden="true">↻</span>
+            Another patient
           </button>
           {edited && (
             <button className="btn btn--ghost" onClick={() => setOverrides({})}>
@@ -166,13 +160,13 @@ export default function LabClient() {
       ) : (
         <div className={styles.grid}>
           <div className={styles.prediction}>
-            <p className="eyebrow">Predicted probability</p>
+            <p className={styles.label}>Predicted probability</p>
             <div className={styles.gauge} aria-live="polite" aria-atomic="true">
               <span className={styles.gaugeValue}>{displayProbability}</span>
               <span className={styles.gaugeUnit}>%</span>
             </div>
             <p className={styles.explainer}>
-              Probability of a heart failure label for this synthetic patient.
+              How likely the model thinks a heart failure label is.
             </p>
             <div className={styles.meter} aria-hidden="true">
               <span
@@ -198,11 +192,11 @@ export default function LabClient() {
             </dl>
             <div className={styles.whatIf}>
               <div className={styles.whatIfHead}>
-                <h2>Adjust the inputs</h2>
+                <h2>Change the patient</h2>
                 <span>{edited ? "Edited patient" : "Original patient"}</span>
               </div>
               <p>
-                These changes explore model behaviour, not treatment effects.
+                This shows how the model behaves, not what a treatment would do.
               </p>
               <div className={styles.checkboxes}>
                 {WHAT_IF_ICD.filter((c) => featureIndex[c] !== undefined).map(
@@ -237,11 +231,10 @@ export default function LabClient() {
               />
             </div>
           </div>
-          <div className={styles.explanation}>
+          <div className={`sheet ${styles.explanation}`}>
             <div className={styles.shapHeading}>
               <div>
-                <p className="eyebrow">Exact TreeSHAP</p>
-                <h2>What shaped the original prediction</h2>
+                <h2>What tipped the original prediction</h2>
               </div>
               <span className={styles.badge}>Original patient</span>
             </div>
@@ -288,10 +281,9 @@ export default function LabClient() {
               );
             })}
             <p className="caption">
-              The twelve largest absolute contributions are shown. Positive
-              values push toward heart failure; negative values push toward
-              control. These precomputed TreeSHAP values explain the
-              model&apos;s log-odds output for the original patient.
+              The twelve biggest pushes, from exact TreeSHAP values worked out in
+              advance. They explain the model&apos;s log-odds for the original
+              patient, before any of your changes.
             </p>
           </div>
         </div>

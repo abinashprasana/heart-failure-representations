@@ -6,15 +6,17 @@ export default function WindowStudy() {
       <div>
         <h3>Why twelve months</h3>
         <p style={{ marginTop: "1rem" }}>
-          Five windows were tested on how much of a patient&apos;s activity in
-          the two years before diagnosis they capture. Twelve months holds
-          71.27%, with a median gap of 93.5 days between admissions.
+          I tried five lengths of history and measured how much of a
+          patient&apos;s activity in the two years before diagnosis each one
+          caught. Twelve months holds 71.27% of it, with a median of 93.5 days
+          between admissions.
         </p>
         <p>
-          The study&apos;s automated rule did not pick it. The rule looked for a
-          window adding under five points, found none, and defaulted to
-          eighteen. Twelve was chosen for its diminishing returns, admission
-          spacing and cohort size, with eighteen kept as a second check.
+          The rule I wrote to choose for me disagreed. It looked for the first
+          window that added under five points, found none, and fell back to
+          eighteen. I went with twelve because the gains were shrinking and
+          the spacing and cohort size suited it. Eighteen stayed on as a second
+          check.
         </p>
       </div>
       <figure>

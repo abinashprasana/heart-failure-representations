@@ -32,12 +32,12 @@
 }
 .name small {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--bone-500);
 }
 .track {
   height: 8px;
-  background: #c9d7e00b;
+  background: var(--rail);
   position: relative;
 }
 .track::before {
@@ -53,7 +53,7 @@
   position: absolute;
   inset: 0;
   transform-origin: left;
-  background: #718c9d;
+  background: var(--bar);
   transition:
     transform 0.25s var(--ease),
     background 0.2s;
@@ -81,7 +81,7 @@
     font-size: 0.8125rem;
   }
   .name small {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
   .value {
     font-size: 0.8125rem;
@@ -164,4 +164,49 @@
     display: block;
     margin: 0;
   }
+}
+
+/* Each score as liquid in a thin glass tube. */
+.chart .track {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(#ffffff99, #ffffff26 40%, #ffffff66);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  overflow: hidden;
+}
+.chart .track::before {
+  top: 0;
+  bottom: 0;
+}
+.chart .bar {
+  inset: 2px;
+  border-radius: 4px 1px 1px 4px;
+  background: linear-gradient(#c5a79d, var(--bar) 35%, #7c6058);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chart .bar::after {
+  display: none;
+}
+.chart .row[data-lead="true"] .bar {
+  background: linear-gradient(#ee5b64, #b3182f 35%, #7c0c1e);
+}
+.chart[data-close="true"] .track {
+  overflow: visible;
+  height: 2px;
+  background: var(--hairline-strong);
+  box-shadow: none;
+}
+.chart[data-close="true"] .bar {
+  inset: auto;
+  top: -7px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 9%, #cdb0a6 22%, #7c6058 78%);
+  box-shadow: 0 5px 7px -3px #24141866;
+}
+.chart[data-close="true"] .row[data-lead="true"] .bar {
+  background: radial-gradient(circle at 34% 28%, #fff 0 9%, #f0626b 24%, #8f0d22 78%);
+  box-shadow: 0 5px 9px -2px #b3182f80;
 }

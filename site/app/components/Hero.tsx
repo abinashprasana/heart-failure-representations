@@ -1,68 +1,44 @@
-import HeartVisual from "./HeartVisual";
+import HeartScene from "./glass/HeartScene";
 import styles from "./Hero.module.css";
+
+const FACTS = [
+  ["8", "models compared"],
+  ["195", "features per patient"],
+  ["0.9545", "best AUROC at 12 months, XGBoost"],
+  ["0.9525", "best AUROC at 18 months, Random Forest"],
+];
+
 export default function Hero() {
   return (
-    <header className={styles.hero}>
-      <div className={`shell ${styles.inner}`}>
-        <div className={styles.copy}>
-          <p className="eyebrow">Heart failure research / MIMIC-IV</p>
-          <h1>
-            Heart failure risk
-            <br />
-            <span>across three patient representations</span>
-          </h1>
-          <p className={styles.intro}>
-            How much does the shape of a patient&apos;s history matter? Eight
-            models compare an aggregated record, an admission sequence, and a
-            patient-similarity graph. Less than expected: a well-built flat
-            record with a tree model stayed on top.
-          </p>
-          <div className={styles.actions}>
-            <a href="/lab" className="btn btn--primary">
-              Open the model lab <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#results" className="btn btn--ghost">
-              View findings <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-          <p className={styles.byline}>
-            Research by Abinash Prasana Selvanathan
-          </p>
+    <header>
+      <HeartScene opening>
+        <h1 className={styles.title}>Predicting heart failure from hospital histories</h1>
+        <p className={styles.intro}>
+          I took hospital histories, wrote each one down in three different ways, and asked eight
+          models to pick out heart failure. The plainest version held up best.
+        </p>
+        <p className={styles.study}>
+          My MSc dissertation: Comparing Aggregated, Sequential, and Graph-Based Patient
+          Representations for Heart Failure Risk Stratification Using MIMIC-IV.
+        </p>
+        <div className={styles.actions}>
+          <a href="#question" className="btn btn--primary">
+            Follow the history
+          </a>
+          <a href="/lab" className="btn btn--ghost">
+            Try the model
+          </a>
         </div>
-        <div className={styles.visual}>
-          <HeartVisual />
-          <div className={styles.readouts}>
-            <div>
-              <p>
-                12-month leader <span>XGBoost</span>
-              </p>
-              <strong>0.9545</strong>
+      </HeartScene>
+      <div className="shell">
+        <dl className={styles.facts}>
+          {FACTS.map(([value, label]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
-            <div>
-              <p>
-                18-month leader <span>Random Forest</span>
-              </p>
-              <strong>0.9525</strong>
-            </div>
-            <span className={styles.metricLabel}>
-              Test-set AUROC / Tables 4.6 and 4.7
-            </span>
-          </div>
-        </div>
-        <div className={styles.facts}>
-          <span>
-            <b>8</b> core models
-          </span>
-          <span>
-            <b>195</b> aggregated features
-          </span>
-          <span>
-            <b>12 &amp; 18</b> month windows
-          </span>
-          <span>
-            <b>9,371 &amp; 11,496</b> patients
-          </span>
-        </div>
+          ))}
+        </dl>
       </div>
     </header>
   );

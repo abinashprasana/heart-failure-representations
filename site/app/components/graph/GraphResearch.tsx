@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  GRAPH_TOTALS,
   NODE_COLORS,
   NODE_DESCRIPTIONS,
   NODE_TYPES,
@@ -45,7 +46,6 @@ export default function GraphResearch() {
     setAdmission(null);
   };
   const [ready, setReady] = useState(false);
-  const [reduce, setReduce] = useState(true);
   const [flat, setFlat] = useState(false);
   const [failed, setFailed] = useState(false);
   const [command, setCommand] = useState<CameraCommand | null>(null);
@@ -53,10 +53,6 @@ export default function GraphResearch() {
   const serial = useRef(0);
   const onFailure = useCallback(() => setFailed(true), []);
   useEffect(() => {
-    const preference = matchMedia("(prefers-reduced-motion:reduce)");
-    const update = () => setReduce(preference.matches);
-    update();
-    preference.addEventListener("change", update);
     const observer = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -67,12 +63,9 @@ export default function GraphResearch() {
       { rootMargin: "200px" },
     );
     if (host.current) observer.observe(host.current);
-    return () => {
-      observer.disconnect();
-      preference.removeEventListener("change", update);
-    };
+    return () => observer.disconnect();
   }, []);
-  const show3D = ready && !reduce && !flat && !failed;
+  const show3D = ready && !flat && !failed;
   const fallback = (
     <GraphFallback
       view={view}
@@ -107,15 +100,14 @@ export default function GraphResearch() {
           </div>
           <button
             className={styles.viewSwitch}
-            onClick={() => setFlat(!flat)}
+            onClick={() => {
+              // After a graphics failure this tries the 3D version again.
+              setFlat(failed ? false : !flat);
+              setFailed(false);
+            }}
             aria-pressed={flat}
-            disabled={reduce || failed}
           >
-            {reduce || failed
-              ? "2D diagram"
-              : show3D
-                ? "View in 2D"
-                : "View in 3D"}
+            {failed ? "Try 3D again" : flat ? "See it in 3D" : "See it flat"}
           </button>
         </div>
         {view === "journey" && (
@@ -146,9 +138,9 @@ export default function GraphResearch() {
             </div>
             <p className="caption" aria-live="polite">
               {admission === null
-                ? "Follow NEXT from the first admission to the third."
+                ? "Follow the red chain from the first admission to the third."
                 : `Admission ${admission + 1}: its clinical entities and immediate admission links are highlighted.`}{" "}
-              Illustrative records only.
+             
             </p>
           </div>
         )}
@@ -209,80 +201,77 @@ export default function GraphResearch() {
               </button>
               <span>
                 {show3D
-                  ? "Use the camera buttons or drag with a mouse. Scroll to continue."
+                  ? "Use the buttons to turn it, or drag with a mouse."
                   : failed
-                    ? "3D is unavailable. The interactive 2D diagram remains available."
-                    : reduce
-                      ? "Reduced motion enabled. Explore the diagram using the node selectors."
-                      : "2D diagram / select a node type"}
+                    ? "3D isn't available here, so this is the flat version."
+                    : "Pick a kind of node to follow its links."}
               </span>
             </div>
           </div>
           <div className={styles.sidebar}>
-            <p className="eyebrow">Six node types</p>
+            <p className={styles.listTitle}>Six kinds of node, and how many I loaded</p>
             <div
               className={styles.nodeTypes}
               role="group"
               aria-label="Node type"
             >
               {NODE_TYPES.map((type) => (
-                <button
-                  key={type}
-                  aria-pressed={selected === type}
-                  onClick={() => selectType(type)}
-                >
-                  <span style={{ background: NODE_COLORS[type] }} />
+                <button key={type} aria-pressed={selected === type} onClick={() => selectType(type)}>
+                  <i style={{ "--bead": NODE_COLORS[type] } as React.CSSProperties} aria-hidden="true" />
                   {type}
-                  <span aria-hidden="true">{selected === type ? "↗" : ""}</span>
+                  <b>{GRAPH_TOTALS[type].nodes.toLocaleString("en-GB")}</b>
                 </button>
               ))}
             </div>
             <div className={styles.description} aria-live="polite">
               <h3>{selected}</h3>
               <p>{NODE_DESCRIPTIONS[selected]}</p>
+              <p>
+                {GRAPH_TOTALS[selected].links.toLocaleString("en-GB")} {GRAPH_TOTALS[selected].link} links in the
+                twelve-month graph.
+              </p>
             </div>
           </div>
         </div>
         <p className={styles.graphCaption}>
           {view === "schema"
-            ? "The schema describes node types. The NEXT loop means one admission connects to the next admission for that patient."
-            : "Illustrative three-admission chain. These nodes demonstrate the schema and contain no real patient data."}{" "}
-          Source: Figure 3.7 and Section 3.4.2.
+            ? "Each bead is a kind of node, not a person. The loop is NEXT: one admission leads to the next."
+            : "Three made-up admissions, to show how a record hangs together. No real patient is shown."}{" "}
+          Totals are for the twelve-month graph, training and test patients. Source: Figure 3.7, Section 3.4.2 and the
+          loading script&apos;s summary.
         </p>
       </div>
       <div className="insights">
         <article>
-          <p className="eyebrow">Patient journey / Neo4j</p>
-          <h3>How the clinical record connects</h3>
+          <h3>This one follows a patient</h3>
           <p>
-            Neo4j stores the admission chain and the clinical entities attached
-            to each stay. This heterogeneous graph supported structural
-            exploration and the supplementary HashGNN experiment.
+            It holds each person&apos;s admissions in order, with everything
+            recorded during the stay. I used it to look around the data, to
+            check it, and for one side experiment.
           </p>
         </article>
         <article>
-          <p className="eyebrow">Patient similarity / GraphSAGE</p>
-          <h3>How patients resemble each other</h3>
+          <h3>The other one compares patients</h3>
           <p>
-            The primary GraphSAGE model uses a separate graph connecting each
-            patient to three neighbours in feature space. It does not train on
-            the Neo4j admission chain.
+            GraphSAGE, the model in the results, never sees this graph. It
+            trains on the similarity graph, where each patient is tied to
+            three others with a similar record.
           </p>
         </article>
       </div>
       <details className={`data-table ${styles.results}`}>
-        <summary>Explore the native Neo4j results</summary>
+        <summary>What happened when I trained on this graph</summary>
         <div className="split">
           <div>
             <h3>HashGNN on the patient-journey graph</h3>
             <p style={{ marginTop: "1rem" }}>
-              HashGNN generates embeddings from the heterogeneous graph. XGBoost
-              and Random Forest then classify those embeddings.
+              HashGNN turns the graph into a set of numbers for each patient, and
+              XGBoost and Random Forest classify those.
             </p>
             <p>
-              These exploratory runs use generated starting features and a
-              smaller sequence-eligible population. They are not directly
-              comparable with the primary GraphSAGE results.
+              It scored much lower. But it started from generated features, used
+              fewer patients, and I didn&apos;t tune it, so please don&apos;t
+              read it as a fair fight with GraphSAGE.
             </p>
           </div>
           <MetricTable

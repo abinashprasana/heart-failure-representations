@@ -1,0 +1,68 @@
+.mark {
+  flex: none;
+  overflow: visible;
+}
+/* Every movement starts somewhere else and ends at the finished logo, so switching motion off
+   simply leaves the logo as drawn. */
+.mark[data-play] .glass {
+  stroke-dasharray: 1;
+  animation: draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+.mark[data-play] .pour {
+  animation: pour 1.5s 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.mark[data-play] .sway {
+  transform-origin: 32px 32px;
+  animation: settle 2.6s 0.65s ease-in-out backwards;
+}
+a:hover .sway.sway {
+  animation: slosh 1.9s ease-in-out;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pour {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes settle {
+  0% {
+    transform: translateX(-9px) rotate(9deg);
+  }
+  30% {
+    transform: translateX(6px) rotate(-6deg);
+  }
+  55% {
+    transform: translateX(-3px) rotate(3deg);
+  }
+  78% {
+    transform: translateX(1.500px) rotate(-1.200deg);
+  }
+}
+@keyframes slosh {
+  20% {
+    transform: translateX(-5px) rotate(8deg);
+  }
+  45% {
+    transform: translateX(4px) rotate(-5deg);
+  }
+  68% {
+    transform: translateX(-2px) rotate(2.500deg);
+  }
+  86% {
+    transform: translateX(1px) rotate(-1deg);
+  }
+}
+:global([data-still="true"]) .mark *,
+:global([data-still="true"]) a:hover .sway.sway {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark *,
+  a:hover .sway.sway {
+    animation: none !important;
+  }
+}

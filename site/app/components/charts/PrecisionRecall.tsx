@@ -2,6 +2,9 @@
 import { useState } from "react";
 import type { ModelResult, ObservationWindow } from "../../lib/research";
 import styles from "./PrecisionRecall.module.css";
+/** Every model scores above 0.6 on both, so the axes start there and use the space. */
+const x = (v: number) => 55 + (v - 0.6) * 1000;
+const y = (v: number) => 320 - (v - 0.6) * 687.5;
 export default function PrecisionRecall({
   rows,
   window,
@@ -14,11 +17,11 @@ export default function PrecisionRecall({
   return (
     <div className={styles.wrap}>
       <div>
-        <p className="eyebrow">One threshold, different tradeoffs</p>
-        <h3>Finding cases, limiting false positives</h3>
+        <h3>Finding people, and false alarms</h3>
         <p>
-          These are the reported precision and recall at a threshold of 0.5.
-          Each point is one model, not a precision–recall curve.
+          Recall is how many of the heart failure patients a model finds.
+          Precision is how often it&apos;s right when it flags someone. Each
+          point is one model at a threshold of 0.5.
         </p>
         <div className={styles.select}>
           <label htmlFor="precision-recall-model">Inspect a model</label>
@@ -61,17 +64,17 @@ export default function PrecisionRecall({
           role="img"
           aria-label={`Precision and recall at threshold 0.5, ${window}; selected ${row.model}: precision ${row.precision.toFixed(4)}, recall ${row.recall.toFixed(4)}. Use the model selector for exact values.`}
         >
-          {[0, 0.25, 0.5, 0.75, 1].map((v) => (
+          {[0.6, 0.7, 0.8, 0.9, 1].map((v) => (
             <g key={v}>
               <path
-                d={`M55 ${320 - v * 275}H455 M${55 + v * 400} 45V320`}
+                d={`M55 ${y(v)}H455 M${x(v)} 45V320`}
                 fill="none"
-                stroke="#c9d7e01c"
+                stroke="var(--hairline)"
               />
-              <text x="44" y={324 - v * 275} textAnchor="end">
+              <text x="44" y={y(v) + 4} textAnchor="end">
                 {v}
               </text>
-              <text x={55 + v * 400} y="342" textAnchor="middle">
+              <text x={x(v)} y="342" textAnchor="middle">
                 {v}
               </text>
             </g>
@@ -92,31 +95,39 @@ export default function PrecisionRecall({
             .map((r) => (
               <circle
                 key={r.model}
-                cx={55 + r.recall * 400}
-                cy={320 - r.precision * 275}
+                cx={x(r.recall)}
+                cy={y(r.precision)}
                 r="6"
-                fill={r.model === "GRU" ? "none" : "#89b8df"}
-                stroke={r.model === "GRU" ? "#e1b975" : "#89b8df"}
+                fill={r.model === "GRU" ? "none" : "var(--steel-400)"}
+                stroke={r.model === "GRU" ? "var(--amber-500)" : "var(--steel-400)"}
                 strokeWidth="2"
                 opacity=".65"
               />
             ))}
           <circle
-            cx={55 + row.recall * 400}
-            cy={320 - row.precision * 275}
+            cx={x(row.recall)}
+            cy={y(row.precision)}
             r="12"
-            fill="#ed929c20"
-            stroke="#ed929c"
+            fill="var(--rose-tint)"
+            stroke="var(--rose-400)"
           />
           <circle
-            cx={55 + row.recall * 400}
-            cy={320 - row.precision * 275}
+            cx={x(row.recall)}
+            cy={y(row.precision)}
             r="4"
-            fill="#ed929c"
+            fill="var(--rose-400)"
           />
+          <text
+            x={x(row.recall)}
+            y={y(row.precision) - 20}
+            textAnchor="middle"
+            style={{ fill: "var(--bone-100)", fontFamily: "var(--font-sans)", fontSize: 14 }}
+          >
+            {row.model}
+          </text>
         </svg>
         <figcaption className="caption">
-          Axes 0–1. Hollow amber point: GRU subset. Exact values appear in the
+          Both axes start at 0.6, not zero. Hollow amber point: GRU subset. Exact values appear in the
           main table. Source: Table {window === "12m" ? "4.6" : "4.7"}.
         </figcaption>
       </figure>

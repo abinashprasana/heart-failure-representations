@@ -1,440 +1,338 @@
-import Evaluation from "./components/Evaluation";
+import Logo from "./components/Logo";
 import Conclusions from "./components/Conclusions";
+import Evaluation from "./components/Evaluation";
 import Hero from "./components/Hero";
-import RepresentationMorph from "./components/RepresentationMorph";
+import FeatureRankings from "./components/charts/FeatureRankings";
+import GraphVariants from "./components/charts/GraphVariants";
+import ModelComparison from "./components/charts/ModelComparison";
 import CohortFunnel from "./components/diagrams/CohortFunnel";
 import FeatureSchema from "./components/diagrams/FeatureSchema";
-import LeakageFix from "./components/diagrams/LeakageFix";
 import WindowStudy from "./components/diagrams/WindowStudy";
-import ModelComparison from "./components/charts/ModelComparison";
-import GraphVariants from "./components/charts/GraphVariants";
-import PopulationCheck from "./components/charts/PopulationCheck";
-import AblationChart from "./components/charts/AblationChart";
-import FeatureRankings from "./components/charts/FeatureRankings";
+import BeadScene from "./components/glass/BeadScene";
+import DropScene from "./components/glass/DropScene";
+import HeartScene from "./components/glass/HeartScene";
+import LeakScene from "./components/glass/LeakScene";
+import MedicationScene from "./components/glass/MedicationScene";
+import VesselScene from "./components/glass/VesselScene";
 import GraphResearch from "./components/graph/GraphResearch";
+
+const LIMITS = [
+  [
+    "One hospital",
+    "Everything here comes from held-out patients at one academic medical centre in the United States. I haven't tested it anywhere else.",
+  ],
+  [
+    "Cases have more recorded history than controls",
+    "Only cases needed two admissions in the window, so part of every full-cohort score reflects having a record at all. The GRU and HashGNN use smaller groups, and their scores aren't like-for-like with the rest.",
+  ],
+  [
+    "One threshold, never calibrated",
+    "All eight models decide at 0.5. I didn't check whether that is the right cut-off or whether the probabilities can be trusted as probabilities. I also didn't test the differences between models for significance.",
+  ],
+  [
+    "Uneven preparation in three places",
+    "The lab missingness cut-off uses the whole window cohort, not just training data. The similarity graph uses Euclidean distance at twelve months and cosine at eighteen. And GraphSAGE sees validation and test patients' features, though not their labels, while it trains.",
+  ],
+  [
+    "Looking back, not ahead",
+    "These models sort past records by label. Nothing here shows that they would help a patient, and they shouldn't inform anyone's care.",
+  ],
+];
 
 export default function Home() {
   return (
     <main id="main">
       <Hero />
+
       <section id="question">
         <div className="shell split">
           <div>
-            <p className="eyebrow">The question</p>
-            <h2>Does a richer patient history make a better model?</h2>
-            <p className="lede" style={{ marginTop: "1.5rem" }}>
-              Most heart failure risk models flatten a patient&apos;s history
-              into one row of features. That is easy to model, but it drops the
-              order of admissions and the links between clinical events.
+            <h2>Does a richer history make a better model?</h2>
+            <DropScene />
+          </div>
+          <div className="reading">
+            <p className="lede">
+              Most heart failure models squash a patient&apos;s past into one row of numbers. That&apos;s easy to work
+              with, but it loses the order of the visits and the links between them. I wanted to know what that costs.
             </p>
             <p>
-              This research compares three representations using MIMIC-IV v3.1.
-              None of the studies reviewed for this project compared all three
-              on one cohort. The core question is whether preserving that structure improves
-              heart failure classification enough to justify the added
-              complexity.
+              So I kept the past in three different shapes and compared them on MIMIC-IV v3.1. None of the studies I
+              reviewed had set all three against each other on one cohort.
             </p>
-            <p className="caption">
-              Dissertation: Comparing Aggregated, Sequential, and Graph-Based
-              Patient Representations for Heart Failure Risk Stratification
-              Using MIMIC-IV. MSc Artificial Intelligence, Dublin Business
-              School, 2026.
-            </p>
-          </div>
-          <div className="research-questions">
-            <div className="research-question">
-              <span>RQ1</span>
-              <p>
-                Does an admission sequence or patient-similarity graph
-                outperform an aggregated feature vector, and does deep learning
-                change which one wins?
-              </p>
-            </div>
-            <div className="research-question">
-              <span>RQ2</span>
-              <p>
-                What does richer information add? Tested first by removing
-                medication history, then by training on the clinical graph
-                itself.
-              </p>
-            </div>
-            <p className="caption">
-              Retrospective risk-stratification research, for teams deciding
-              whether sequence or graph modelling is worth adopting on hospital
-              records. Results describe the study cohorts, not a
-              validated clinical prediction service.
-            </p>
+            <dl className="questions">
+              <div>
+                <dt>First question</dt>
+                <dd>
+                  Does a sequence of admissions, or a graph of similar patients, beat a single row of features? And does
+                  deep learning change which one wins?
+                </dd>
+              </div>
+              <div>
+                <dt>Second question</dt>
+                <dd>
+                  What does extra detail add? I tested it by taking medication away, then by training on the clinical
+                  graph itself.
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
-      <section id="representations" className="band">
+
+      <section id="representations" className="scene-section">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Three representations</p>
-            <h2>
-              The same history,
-              <br />
-              three ways to read it
-            </h2>
-            <p>
-              Each representation retains a different part of the clinical
-              record. Select a view to see what the model receives.
-            </p>
+            <h2>One history, three vessels</h2>
+            <p>The liquid is the same in each. Only the glass changes, and the glass decides what a model can see.</p>
           </div>
-          <RepresentationMorph />
         </div>
+        <VesselScene />
       </section>
-      <section id="cohort">
+
+      <section id="cohort" className="sheet">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Cohort construction</p>
-            <h2>
-              Two windows,
-              <br />
-              built independently
-            </h2>
+            <h2>Who is in the study</h2>
             <p>
-              Cases and controls are matched by gender and ten-year age band.
-              Features exclude admissions on or after each patient&apos;s index
-              date.
+              31,369 patients carry a heart failure code. Most had no more than one admission on file before their
+              diagnosis, so only a small share could be used.
             </p>
           </div>
           <CohortFunnel />
           <p className="caption">
-            Controls are matched three to one, relaxing to two to one above age
-            eighty where the pool is smaller. Every case is sequence-eligible,
-            but only about three in ten controls are.
+            Controls match cases on gender and ten-year age band, three to one, or two to one from age eighty. Nothing
+            from the index admission onwards is used. Every case has a sequence the GRU can read, but only about three
+            in ten controls do.
           </p>
           <WindowStudy />
+          <div id="features" className="sheet-part">
+            <div className="section-head">
+              <h2>What each patient becomes</h2>
+              <p>
+                195 features, the same at both windows. Two thirds of them are diagnosis flags, so every model starts
+                out leaning on diagnoses.
+              </p>
+            </div>
+            <FeatureSchema />
+          </div>
         </div>
       </section>
-      <section id="features" className="band">
+
+      <section id="leakage" className="scene-section">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Feature schema</p>
-            <h2>
-              A shared foundation
-              <br />
-              of 195 features
-            </h2>
+            <h2>One drop from the wrong side</h2>
             <p>
-              Both windows use the same aggregated schema. Diagnosis flags form
-              most of the vector; medications and laboratory measurements add a
-              different kind of history.
+              A heart valve lets blood go one way. My data needed the same thing. Some records from the admission that
+              names the diagnosis were slipping back into the history before it.
             </p>
           </div>
-          <FeatureSchema />
         </div>
-      </section>
-      <section id="leakage">
+        <LeakScene />
         <div className="shell">
-          <div className="section-head">
-            <p className="eyebrow">Data leakage</p>
-            <h2>A timestamp can hide where an event belongs</h2>
-            <p>
-              Some prescriptions and laboratory results are logged before their
-              admission formally starts. A date-only filter can therefore
-              include events from the very admission that establishes the label.
-            </p>
-          </div>
-          <LeakageFix />
           <div className="insights">
             <article>
-              <h3>Exclusion by admission identity</h3>
+              <h3>What it cost</h3>
               <p>
-                Matching the index admission by <code>hadm_id</code> removes its
-                events regardless of their timestamps. Rerunning the full
-                pipeline afterwards moved AUROC by less than 0.01 for every
-                model and lowered AUPRC by roughly 0.02 to 0.05 for most.
+                I fixed it and reran everything. AUROC moved by less than 0.01 for every model, so on that score alone I
+                might have missed it. AUPRC fell by roughly 0.02 to 0.05 for most.
               </p>
             </article>
             <article>
-              <h3>A second shortcut, also removed</h3>
+              <h3>A second shortcut</h3>
               <p>
-                The GRU first received the time from each admission to the index
-                date. That one feature explained most of its early advantage, and
-                no other model had an equivalent. It was dropped to keep the
-                comparison fair (Section 3.5.2).
+                The GRU was also being told how long before the index date each admission happened. That one feature
+                explained most of its early lead, and no other model had it. I took it out (Section 3.5.2).
               </p>
             </article>
           </div>
+          <p className="caption">
+            The tube is an illustration, not a patient record. The exclusion rule is in Section 3.3.1; the before and
+            after figures come from my project records.
+          </p>
         </div>
       </section>
+
       <section id="graph-research" className="band">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Neo4j / clinical graph</p>
-            <h2>
-              A connected record
-              <br />
-              of each admission
-            </h2>
+            <h2>The record as a graph</h2>
             <p>
-              The graph database preserves patients, admissions, and the
-              clinical entities attached to each stay. Its role is distinct from
-              the similarity graph used for the primary GraphSAGE comparison.
+              I also loaded the patients into Neo4j, with every admission joined to its conditions, drugs, lab results
+              and outcome. You can turn it round and pick it apart here.
             </p>
           </div>
           <GraphResearch />
         </div>
       </section>
-      <section id="results">
+
+      <section id="results" className="sheet">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Core results</p>
-            <h2>
-              Tree-based models
-              <br />
-              led on AUROC
-            </h2>
+            <h2>The plain row held up</h2>
             <p>
-              XGBoost has the highest AUROC at twelve months. Random Forest
-              leads at eighteen months by 0.0001. Most full-cohort models finish
-              close together.
+              XGBoost scored highest at twelve months. At eighteen, Random Forest passed it by 0.0001, which is a tie in
+              all but name. Most of the others finished close behind.
             </p>
           </div>
-          <Evaluation />
           <ModelComparison />
           <GraphVariants />
+          <Evaluation />
           <div className="insights">
             <article>
-              <h3>GraphSAGE finds more labelled cases</h3>
+              <h3>GraphSAGE misses the fewest</h3>
               <p>
-                Its reported recall is 0.9446 at twelve months and 0.9461 at
-                eighteen months, the highest among the core models. Higher
-                recall comes with a precision tradeoff at the study&apos;s fixed
-                threshold.
+                It finds 94.5% of the heart failure patients at twelve months and 94.6% at eighteen, more than any other
+                model. It also raises more false alarms: about a third of the people it flags don&apos;t have the label.
               </p>
             </article>
             <article>
-              <h3>More structure did not lead to a clear gain</h3>
+              <h3>Close is not the same as proven</h3>
               <p>
-                The strongest aggregated models retained their lead in AUROC.
-                These are descriptive differences from held-out splits; the
-                study does not establish statistical significance or
-                generalisation to another centre.
+                These are single results on held-out patients from one hospital. I describe the gaps. I didn&apos;t test
+                whether they&apos;d survive another sample.
               </p>
             </article>
           </div>
         </div>
       </section>
-      <section id="population" className="band">
+
+      <section id="population">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Same patients</p>
-            <h2>Most of the GRU&apos;s gap comes from who was tested</h2>
+            <h2>Most of the GRU&apos;s gap is about who was tested</h2>
             <p>
-              Cases needed two admissions in the window; controls did not. Many
-              controls therefore have an almost empty record, which makes them
-              easy to rule out. The GRU never sees those patients, so this check
-              scores XGBoost without them too.
+              The GRU came last on AUROC, but it was never given the easy patients. Each bead is one person in the test
+              set. Take away the ones the GRU never saw.
             </p>
           </div>
-          <PopulationCheck />
+          <BeadScene />
         </div>
       </section>
-      <section id="ablation">
+
+      <section id="ablation" className="scene-section">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Medication ablation</p>
-            <h2>
-              The GRU depends more on medication history at eighteen months
-            </h2>
+            <h2>Turn off the medication</h2>
             <p>
-              Removing every medication-derived feature produces a modest loss
-              for XGBoost. The eighteen-month GRU drops from 0.8450 to 0.6390
-              AUROC.
+              I retrained XGBoost and the GRU without any drug history. XGBoost loses a little without it. At eighteen months the
+              GRU falls from 0.8450 to 0.6390.
             </p>
           </div>
-          <AblationChart />
         </div>
+        <MedicationScene />
       </section>
-      <section id="interpretability" className="band">
+
+      <section id="interpretability" className="sheet">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Interpretability</p>
-            <h2>
-              Different inputs,
-              <br />
-              different priorities
-            </h2>
+            <h2>What the models noticed</h2>
             <p>
-              XGBoost&apos;s leading features are mostly medication-related. The
-              GRU gives more weight to laboratory measurements and gender.
-              Polypharmacy count appears near the top in both.
+              XGBoost leans on drugs. The GRU pays more attention to lab results and gender. Both put the number of
+              different drugs near the top.
             </p>
           </div>
           <FeatureRankings />
           <div className="insights">
             <article>
-              <h3>Some agreement, on a small overlap</h3>
+              <h3>They agree, on very little</h3>
               <p>
-                The two models share only four of their top fifteen features at
-                each window. Those four rank similarly (Spearman 0.80), with
-                polypharmacy count first, but four features are too few to be
-                statistically meaningful. A high rank also does not show cause.
+                Only four features appear in both top fifteens at each window. Those four rank much alike (Spearman
+                0.80), but four is too few to mean anything statistically. And a high rank never shows cause.
               </p>
             </article>
             <article>
-              <h3>Attention needs a different reading</h3>
+              <h3>Attention told me almost nothing</h3>
               <p>
-                The FT-Transformer&apos;s attention was close to uniform, a
-                1.28 to 1 range at twelve months. It shared fewer than three
-                top features with XGBoost, too few to compare, so it is not
-                shown as a feature ranking.
+                The FT-Transformer spread its attention nearly evenly, 1.28 to 1 at twelve months. It shared fewer than
+                three top features with XGBoost, too few to compare, so I haven&apos;t shown it as a ranking.
               </p>
             </article>
           </div>
         </div>
       </section>
-      <section id="conclusions">
+
+      <section id="conclusions" className="sheet sheet--joined">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Conclusions</p>
-            <h2>
-              Representation mattered
-              <br />
-              less than expected
-            </h2>
-            <p>
-              Both research questions have an answer on this cohort. How far
-              those answers travel depends on the limits that follow.
-            </p>
+            <h2>What I&apos;d tell you</h2>
+            <p>The shape of the history mattered less than I expected.</p>
           </div>
           <Conclusions />
+          <div id="limitations" className="sheet-part">
+            <div className="section-head">
+              <h2>Where the evidence stops</h2>
+              <p>These limits apply to every number on this page.</p>
+            </div>
+            <div className="limitations">
+              {LIMITS.map(([title, body]) => (
+                <article key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+            <h3 className="next-title">What I&apos;d do next</h3>
+            <ol className="next-steps">
+              <li>Try the models on another hospital&apos;s records.</li>
+              <li>Check whether the probabilities, and the 0.5 threshold, hold up.</li>
+              <li>
+                Train GraphSAGE on the clinical graph, with a separate learned step for each kind of link.
+              </li>
+              <li>Build one model that reads the order of the visits and the clinical links together.</li>
+            </ol>
+            <p className="caption">Proposed in Section 5.5. None of these are built yet.</p>
+          </div>
         </div>
       </section>
-      <section id="limitations" className="band">
-        <div className="shell">
-          <div className="section-head">
-            <p className="eyebrow">Limitations and next steps</p>
-            <h2>Where the evidence ends</h2>
-            <p>
-              The results are useful only with their study conditions in view.
-              These boundaries apply to every chart on this page.
-            </p>
-          </div>
-          <div className="limitations">
-            {[
-              [
-                "One centre, no external validation",
-                "All results come from held-out splits of one academic medical centre's data. Performance in another hospital or population has not been established.",
-              ],
-              [
-                "Cases have more recorded history than controls",
-                "Only cases needed two admissions in the window, so part of every full-cohort score reflects having a record at all. The GRU and HashGNN use smaller populations, and their scores are not like-for-like with the other models.",
-              ],
-              [
-                "A fixed, uncalibrated threshold",
-                "Classification uses a 0.5 threshold. Calibration and threshold selection for clinical use were outside the study, and performance differences were not significance-tested.",
-              ],
-              [
-                "Small differences in preparation",
-                "The laboratory missingness cutoff uses the full window cohort, not only training data. The similarity graph uses Euclidean distance at twelve months and cosine at eighteen, and GraphSAGE sees validation and test patients' features, not their labels, while training.",
-              ],
-              [
-                "Retrospective classification",
-                "These experiments classify heart failure labels within the study design. They do not demonstrate prospective clinical benefit or support care decisions for an individual.",
-              ],
-            ].map(([title, body]) => (
-              <article key={title}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
-          <h3 style={{ margin: "4rem 0 0" }}>What should come next</h3>
-          <ol className="next-steps">
-            <li>
-              <strong>External validation</strong> on another hospital&apos;s
-              records.
-            </li>
-            <li>
-              <strong>Calibration</strong>, to test whether predicted
-              probabilities and the 0.5 threshold hold up.
-            </li>
-            <li>
-              <strong>A relationship-aware GraphSAGE</strong> trained on the
-              clinical graph, with its own learned step for each link type.
-            </li>
-            <li>
-              <strong>A temporal graph model</strong> that reads admission order
-              and clinical links together.
-            </li>
-          </ol>
-          <p className="caption">
-            Proposed in Section 5.5, not built in the study.
-          </p>
-        </div>
-      </section>
+
       <section id="try" className="closing">
-        <div className="shell">
-          <div>
-            <p className="eyebrow">Model lab</p>
-            <h2>
-              Change the inputs
-              <br />
-              Inspect the prediction
-            </h2>
-            <p>
-              An XGBoost model runs locally in your browser on synthetic
-              patients. Explore its predictions and the original patient&apos;s
-              SHAP explanation.
-            </p>
-          </div>
-          <a href="/lab" className="btn btn--primary">
-            Open the model lab <span aria-hidden="true">↗</span>
-          </a>
-        </div>
+        <HeartScene>
+          <h2>Now you try</h2>
+          <p style={{ marginTop: "1.25rem" }}>
+            Make up a patient, change a few details and watch the prediction move. The model runs in your browser, and
+            every patient in it is invented.
+          </p>
+          <p style={{ marginTop: "2rem" }}>
+            <a href="/lab" className="btn btn--primary">
+              Open the model lab
+            </a>
+          </p>
+        </HeartScene>
       </section>
+
       <footer className="site-footer">
         <div className="shell">
+          <div className="signature">
+            <Logo size={84} />
+            <span>The Glass Heart</span>
+          </div>
           <div className="split">
             <div>
-              <p className="eyebrow">Data disclosure</p>
               <p>
-                Research results are aggregate outputs from the MIMIC-IV study.
-                No real patient-level data is included in this website. The
-                model lab is trained on synthetic patients matching the
-                study&apos;s feature schema.
+                <strong>Comparing Aggregated, Sequential, and Graph-Based Patient Representations for Heart Failure Risk
+                Stratification Using MIMIC-IV.</strong> MSc dissertation, Dublin Business School, 2026.
               </p>
               <p>
-                This research has not been validated for clinical use and should
-                not inform care for any real person.
+                The results are totals from the MIMIC-IV study. There is no real patient&apos;s data on this site. The
+                lab&apos;s patients are generated. None of this has been validated for clinical use.
               </p>
             </div>
             <div>
-              <p className="eyebrow">Research methods</p>
               <p>
-                Python, scikit-learn, XGBoost, SHAP, PyTorch, PyTorch Geometric,
-                gensim, Neo4j, and Graph Data Science.
+                The glass pieces are illustrations, made with AI-generated pictures and drawn liquid. They were inspired
+                by the Blaschka glass models, many of which are in Dublin&apos;s Natural History Museum. The heart beats
+                at 72 a minute because I chose that. It isn&apos;t a measurement.
               </p>
               <p>
-                Website built with Next.js, TypeScript, and Three.js. Code,
-                pipeline and verification logs are on{" "}
-                <a href="https://github.com/abinashprasana/heart-failure-representations">
-                  GitHub
-                </a>
-                .
-              </p>
-              <p className="caption">
-                Heart: original illustrative model, drawn with reference to{" "}
-                <a href="https://commons.wikimedia.org/wiki/File:Blausen_0451_Heart_Anterior.png">
-                  Blausen Medical, anterior heart
-                </a>{" "}
-                (CC BY 3.0). Beat sequence after{" "}
-                <a href="https://www.nhlbi.nih.gov/health/heart/heart-beats">
-                  NHLBI, How the Heart Beats
-                </a>
-                ; the 72 bpm timing is a design setting. Anatomical
-                illustration, not study patient data or a medical simulation.
+                Built with Next.js and TypeScript. The code, the research pipeline and the checks are on{" "}
+                <a href="https://github.com/abinashprasana/heart-failure-representations">GitHub</a>.
               </p>
             </div>
           </div>
           <div className="credit">
             <span>Abinash Prasana Selvanathan</span>
-            <span>Heart failure risk research / 2026</span>
-            <a href="#main">Back to top ↑</a>
+            <a href="#main">Back to the top</a>
           </div>
         </div>
       </footer>

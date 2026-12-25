@@ -4,11 +4,11 @@ export default function GraphVariants() {
     <details className="data-table">
       <summary>Seven ways to use the similarity graph</summary>
       <p style={{ marginBottom: "1.5rem" }}>
-        GraphSAGE was also used to produce patient embeddings for XGBoost and
-        Random Forest, alongside two simpler methods. Node2Vec learns from walks
-        through the graph; random projection ignores the graph and only
-        compresses the features. End-to-end GraphSAGE led on AUROC at both
-        windows.
+        I also took what GraphSAGE learned about each patient and handed it to
+        XGBoost and Random Forest, next to two simpler methods. Node2Vec learns
+        from walks through the graph. Random projection ignores the graph and
+        just squeezes the features down. GraphSAGE used end to end had the best
+        AUROC of the seven at both windows.
       </p>
       <div
         className="table-wrap"

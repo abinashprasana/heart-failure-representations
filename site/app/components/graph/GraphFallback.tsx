@@ -44,7 +44,7 @@ export default function GraphFallback({
           markerHeight="6"
           orient="auto-start-reverse"
         >
-          <path d="M0 0L10 5L0 10z" fill="#9eafbd" />
+          <path d="M0 0L10 5L0 10z" fill="#b7a19b" />
         </marker>
       </defs>
       {links.map((l, i) => {
@@ -64,7 +64,7 @@ export default function GraphFallback({
                   : `M${x1} ${y1}L${x2 - ((x2 - x1) / len) * 32} ${y2 - ((y2 - y1) / len) * 32}`
               }
               fill="none"
-              stroke={l.type === "NEXT" ? "#ed929c" : "#718797"}
+              stroke={l.type === "NEXT" ? "#ff8a8f" : "#8d746f"}
               strokeWidth={l.type === "NEXT" ? 2 : 1}
               markerEnd={`url(#arrow-${view})`}
             />
@@ -73,9 +73,9 @@ export default function GraphFallback({
                 x={self ? x1 : (x1 + x2) / 2}
                 y={self ? y1 - 107 : (y1 + y2) / 2 - 9}
                 textAnchor="middle"
-                fontSize="11"
-                fill="#aebbc4"
-                stroke="#0b1016"
+                fontSize="12"
+                fill="#c4b0aa"
+                stroke="#140a0d"
                 strokeWidth="4"
                 paintOrder="stroke"
               >
@@ -109,8 +109,8 @@ export default function GraphFallback({
               y={y + (view === "schema" ? 49 : 36)}
               textAnchor="middle"
               fontSize={view === "schema" ? 15 : 12}
-              fill="#f2efea"
-              stroke="#0b1016"
+              fill="#f6eee6"
+              stroke="#140a0d"
               strokeWidth="5"
               paintOrder="stroke"
             >

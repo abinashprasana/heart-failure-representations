@@ -1,0 +1,110 @@
+.cohort {
+  display: grid;
+  gap: 3.5rem;
+}
+.first strong {
+  display: block;
+  font-family: var(--font-display), serif;
+  font-size: clamp(3.5rem, 8vw, 6.5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.first > p,
+.second > p {
+  margin-bottom: 1.75rem;
+  max-width: none;
+}
+.line {
+  display: grid;
+  grid-template-columns: 6rem 1fr 21rem;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  font-size: 0.9375rem;
+  color: var(--bone-300);
+}
+.line b,
+.title b {
+  color: var(--bone-100);
+  font-weight: 600;
+}
+.tube {
+  display: flex;
+  height: 22px;
+  padding: 3px;
+  border-radius: 11px;
+  background: linear-gradient(#ffffffb3, #ffffff26 38%, #ffffff73);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 8px 14px -10px #24141866;
+  overflow: hidden;
+}
+.tube i {
+  height: 100%;
+  background: linear-gradient(#ee5b64, #b3182f 34%, #7c0c1e);
+}
+.tube i:first-child {
+  border-radius: 8px 1px 1px 8px;
+}
+.tube i[data-kind="seen"] {
+  background: linear-gradient(#a9c8dc, #55819f 34%, #35617f);
+}
+.second {
+  display: grid;
+  gap: 2.25rem;
+}
+.second > p {
+  margin: 0;
+}
+.title {
+  margin-bottom: 0.6rem;
+  color: var(--bone-300);
+  font-size: 0.9375rem;
+}
+.title span {
+  display: inline-block;
+  min-width: 6.5rem;
+  color: var(--rose-400);
+}
+.cohortLine .tube {
+  height: 34px;
+  border-radius: 17px;
+}
+.cohortLine .tube i:first-child {
+  border-radius: 14px 1px 1px 14px;
+}
+.cohortLine ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.75rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--bone-300);
+  font-size: 0.875rem;
+}
+.cohortLine li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: #b3182f;
+}
+.cohortLine li[data-kind="seen"]::before {
+  background: #35617f;
+}
+.cohortLine li[data-kind="rest"]::before {
+  background: #ffffffa6;
+  box-shadow: inset 0 0 0 1px var(--bone-700);
+}
+.bracket {
+  margin-top: 0.4rem !important;
+  color: var(--bone-500);
+  font-size: 0.875rem;
+}
+@media (max-width: 760px) {
+  .line {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}

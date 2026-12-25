@@ -1,0 +1,85 @@
+.field {
+  position: relative;
+}
+.labels {
+  position: relative;
+  height: 5.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.labels li {
+  position: absolute;
+  bottom: 0.9rem;
+  color: var(--bone-300);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  transition: opacity 0.4s var(--ease);
+}
+.labels li[data-away="true"] {
+  opacity: 0.4;
+}
+.labels b {
+  display: block;
+  color: var(--bone-100);
+  font-family: var(--font-display), serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.labels li[data-kind="0"] b {
+  color: var(--rose-400);
+}
+.labels li[data-kind="1"] b {
+  color: #a9c6da;
+}
+.field canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+}
+.scores {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 1.5rem 3.5rem;
+  align-items: end;
+  margin: 2.25rem 0;
+}
+.scores span {
+  display: block;
+  color: var(--bone-500);
+  font-size: 0.875rem;
+}
+.scores strong {
+  font-family: var(--font-display), serif;
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+.scores p + p {
+  margin-top: 0;
+}
+.reading {
+  min-height: 5.5rem;
+  align-self: end;
+}
+@media (max-width: 899px) {
+  .scores {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1.5rem;
+  }
+  .reading {
+    grid-column: 1 / -1;
+    min-height: 9rem;
+  }
+  .labels {
+    height: 8rem;
+  }
+  .labels li {
+    font-size: 0.75rem;
+  }
+  .labels b {
+    font-size: 1.375rem;
+  }
+}

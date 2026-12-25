@@ -27,25 +27,37 @@ export type GraphLink = {
     | "HAS_OUTCOME";
 };
 export const NODE_COLORS: Record<NodeType, string> = {
-  Patient: "#d4b989",
-  Admission: "#ed929c",
-  Condition: "#d6c877",
-  Drug: "#89b8df",
-  Observation: "#79b7b4",
-  Outcome: "#c8a6cb",
+  Patient: "#f1d9b0",
+  Admission: "#e0364c",
+  Condition: "#e7b66b",
+  Drug: "#7fa7c4",
+  Observation: "#8fc0b4",
+  Outcome: "#b98bb0",
 };
 export const NODE_DESCRIPTIONS: Record<NodeType, string> = {
   Patient:
-    "The patient node links to their admissions through HAS_ADMISSION. The base journey graph has no direct patient-to-patient edge.",
+    "One node for each person, joined to their own admissions. Two patients are never joined directly here.",
   Admission:
-    "The centre of each hospital stay. It links to the conditions, drugs, observations, and outcome recorded for that admission. NEXT connects successive admissions for the same patient.",
+    "The middle of everything. Each hospital stay holds on to what was recorded during it, and NEXT leads to the same person's following stay.",
   Condition:
-    "Diagnosis categories recorded during an admission, connected through HAS_CONDITION. These are distinct from the patient-level similarity links used by GraphSAGE.",
-  Drug: "Medication categories connected to an admission through HAS_DRUG. Repeated categories can connect different parts of a clinical history.",
+    "Groups of diagnosis codes. Patients share these nodes, so one condition can sit between thousands of admissions.",
+  Drug: "Groups of medication, shared in the same way. The same drug group can turn up in several of one person's stays.",
   Observation:
-    "Laboratory observations associated with an admission through HAS_OBSERVATION. They retain their place in the patient's admission history.",
+    "The lab tests I kept, joined to every admission where one was recorded.",
   Outcome:
-    "The recorded admission outcome, connected through HAS_OUTCOME. It describes a label stored in the research graph, not a live prediction or a recommendation.",
+    "Only two of these: heart failure or not. It's the label from the study, not a prediction.",
+};
+/**
+ * What the real twelve-month graph held: totals only, from the loader's own summary
+ * (training and test patients).
+ */
+export const GRAPH_TOTALS: Record<NodeType, { nodes: number; links: number; link: string }> = {
+  Patient: { nodes: 3716, links: 9391, link: "HAS_ADMISSION" },
+  Admission: { nodes: 9391, links: 5675, link: "NEXT" },
+  Condition: { nodes: 130, links: 77798, link: "HAS_CONDITION" },
+  Drug: { nodes: 14, links: 55557, link: "HAS_DRUG" },
+  Observation: { nodes: 15, links: 121752, link: "HAS_OBSERVATION" },
+  Outcome: { nodes: 2, links: 9391, link: "HAS_OUTCOME" },
 };
 export function clinicalGraph(view: GraphView): {
   nodes: GraphNode[];
@@ -103,27 +115,29 @@ export function clinicalGraph(view: GraphView): {
       id: "patient",
       type: "Patient",
       label: "Patient",
-      position: [-3.7, 1.8, 0],
+      position: [-4.1, 1.7, -0.6],
     },
   ];
   const links: GraphLink[] = [];
   for (let i = 0; i < 3; i++) {
-    const x = -2.4 + i * 2.6;
+    const x = -2.2 + i * 2.75;
+    const z = [-0.9, 0.7, -0.5][i];
+    const y = [-0.25, 0.1, -0.1][i];
     const id = `admission-${i}`;
     nodes.push({
       id,
       type: "Admission",
       label: `Admission ${i + 1}`,
-      position: [x, 0, 0],
+      position: [x, y, z],
     });
     links.push({ source: "patient", target: id, type: "HAS_ADMISSION" });
     if (i)
       links.push({ source: `admission-${i - 1}`, target: id, type: "NEXT" });
     const positions: [NodeType, [number, number, number]][] = [
-      ["Drug", [x - 0.3, 1.6, -0.9]],
-      ["Condition", [x + 0.2, -1.6, 0.8]],
-      ["Observation", [x - 0.6, -2.6, -0.4]],
-      ["Outcome", [x + 0.5, 0.9, 1.5]],
+      ["Drug", [x - 0.35, y + 1.45, z - 0.75]],
+      ["Condition", [x + 0.8, y - 1.2, z + 0.75]],
+      ["Observation", [x - 0.85, y - 1.5, z - 0.35]],
+      ["Outcome", [x + 0.75, y + 1.05, z + 0.95]],
     ];
     positions.forEach(([type, position]) => {
       const nid = `${type.toLowerCase()}-${i}`;

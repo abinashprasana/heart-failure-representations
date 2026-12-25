@@ -1,16 +1,16 @@
 import { PRIOR_STUDIES } from "../lib/research";
 const RECOMMENDATIONS = [
   [
-    "Start with the simple baseline",
-    "A well-engineered feature vector with a tree-based model is strong, cheap to run and directly interpretable. Report it before adopting a sequence or graph model.",
+    "Start with the plain version",
+    "A carefully built row of features and a tree model is strong, cheap to run and easy to explain. Get that number first, then see if a sequence or a graph can beat it.",
   ],
   [
-    "Include medication history",
-    "It added value to both architectures tested and should not be treated as secondary to diagnosis codes.",
+    "Keep the medication history",
+    "It helped both kinds of model I tested. Don't treat it as an extra on top of diagnosis codes.",
   ],
   [
-    "Do not read attention as importance",
-    "The FT-Transformer's attention was almost uniform across features. Check it against an independent method first.",
+    "Don't read attention as importance",
+    "Mine was almost flat across the features. Check it against another method before you trust it.",
   ],
 ];
 export default function Conclusions() {
@@ -18,27 +18,25 @@ export default function Conclusions() {
     <>
       <div className="insights" style={{ marginTop: 0 }}>
         <article>
-          <p className="eyebrow">RQ1 / Representation</p>
-          <h3>No outright gain from added structure</h3>
+          <h3>Extra structure didn&apos;t win</h3>
           <p>
-            The aggregated vector with a tree-based model stayed strongest at
-            both windows. GraphSAGE and the FT-Transformer came within about a
-            percentage point of AUROC. Deep learning did not change that order.
+            The single row with a tree model stayed on top at both windows.
+            GraphSAGE and the FT-Transformer came within about a percentage
+            point of AUROC. Deep learning didn&apos;t change the order.
           </p>
         </article>
         <article>
-          <p className="eyebrow">RQ2 / Richer information</p>
-          <h3>Medication history matters, unevenly</h3>
+          <h3>Medication did matter, unevenly</h3>
           <p>
-            Removing it cost XGBoost about 0.01 AUROC at each window and the GRU
-            0.21 at eighteen months. Training directly on the Neo4j graph scored
-            lower, but with a different population and generated features, so
-            that part stays open.
+            Losing it cost XGBoost about 0.01 AUROC at each window, and the GRU
+            0.21 at eighteen months. Training on the clinical graph itself
+            scored lower, but on different patients and with generated features,
+            so I&apos;d call that part unanswered.
           </p>
         </article>
       </div>
       <h3 style={{ margin: "4rem 0 1.5rem" }}>
-        For anyone building a similar tool
+        If you&apos;re building something similar
       </h3>
       <div className="limitations">
         {RECOMMENDATIONS.map(([title, body]) => (
@@ -49,7 +47,7 @@ export default function Conclusions() {
         ))}
       </div>
       <details className="data-table">
-        <summary>How this compares with six earlier studies</summary>
+        <summary>How six earlier studies did</summary>
         <div
           className="table-wrap"
           tabIndex={0}
@@ -79,9 +77,8 @@ export default function Conclusions() {
           </table>
         </div>
         <p className="caption">
-          Patients, outcomes and features differ between studies, so these
-          figures give context rather than a ranking. None compared all three
-          representations on one cohort. Source: Section 2.3.
+          The patients, outcomes and features all differ, so this is background
+          and not a league table. Source: Section 2.3.
         </p>
       </details>
       <p className="caption">Sources: Sections 5.1 and 5.4.</p>

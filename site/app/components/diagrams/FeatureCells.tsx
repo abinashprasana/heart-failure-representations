@@ -39,7 +39,7 @@ export default function FeatureCells({
               y={inset}
               width={width}
               height={height}
-              rx="2"
+              rx={Math.min(width, height) / 2}
               fill={group.color}
             />
           </pattern>

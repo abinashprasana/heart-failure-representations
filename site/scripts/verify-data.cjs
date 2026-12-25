@@ -28,6 +28,7 @@ const {
   HASHGNN_RESULTS,
   GRAPH_VARIANTS,
   WINDOW_CAPTURE,
+  POPULATION_CHECK,
   signedChange,
 } =
   loadTs("app/lib/research.ts");
@@ -227,3 +228,10 @@ for (const window of ["12m", "18m"]) {
 console.log(
   "Verified seven graph variants, diagnosis names, and that the lab data varies without leaking its label.",
 );
+// Every bead in the same-patients scene is one test patient from Table 3.5.
+for (const [i, total] of [1406, 1725].entries()) {
+  const c = POPULATION_CHECK[i];
+  assert.equal(c.cases + c.controls + c.absent, total);
+  assert.equal(c.cases + c.controls, c.patients);
+}
+console.log("Verified that the beads add up to the published test splits.");

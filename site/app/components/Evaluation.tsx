@@ -11,15 +11,12 @@ const TRAINING = [
 export default function Evaluation() {
   return (
     <div className="evaluation">
-      <div className="section-head">
-        <p className="eyebrow">Evaluation / Section 3.6.1</p>
-        <h3>A held-out test of each representation</h3>
-        <p>
-          Each full matched cohort is split by heart failure label and gender.
-          Model selection uses validation AUROC; reported results come from the
-          test split.
-        </p>
-      </div>
+      <h3>How the patients were split</h3>
+      <p>
+        I split each cohort by heart failure label and gender together. Settings
+        were chosen on the validation patients, and every reported score comes
+        from the test patients.
+      </p>
       <div
         className="split-ruler"
         aria-label="70 percent training, 15 percent validation, 15 percent test"

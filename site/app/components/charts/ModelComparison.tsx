@@ -20,11 +20,24 @@ export default function ModelComparison() {
   const [metric, setMetric] = useState<Metric>("auroc");
   const rows = modelResults(window);
   const best = Math.max(...rows.map((r) => r[metric]));
+  const [close, setClose] = useState(false);
+  // The close-up is trimmed to the nearest 0.05, and drawn as points: a bar has to start at zero.
+  const low = close ? Math.floor(Math.min(...rows.map((r) => r[metric])) * 20) / 20 : 0;
+  const high = close ? Math.min(1, Math.ceil(best * 20) / 20) : 1;
+  const at = (value: number) => (value - low) / (high - low);
   return (
     <div className={styles.wrap}>
       <div className="controls">
         <MetricControls value={metric} onChange={setMetric} />
         <WindowToggle value={window} onChange={setWindow} />
+        <div className="segmented" role="group" aria-label="Scale">
+          <button type="button" aria-pressed={!close} onClick={() => setClose(false)}>
+            Full scale
+          </button>
+          <button type="button" aria-pressed={close} onClick={() => setClose(true)}>
+            Close up
+          </button>
+        </div>
       </div>
       <div className="metric-definition" aria-live="polite">
         <strong>{METRIC_LABELS[metric]}</strong>
@@ -38,13 +51,14 @@ export default function ModelComparison() {
       </div>
       <div
         className={styles.chart}
+        data-close={close}
         role="img"
         aria-label={`${METRIC_LABELS[metric]} for all eight models, ${window}. Exact values are also available in the data table.`}
       >
         <div className={styles.axis}>
-          <span>0</span>
-          <span>0.5</span>
-          <span>1.0</span>
+          <span>{low.toFixed(2)}</span>
+          <span>{((low + high) / 2).toFixed(3).replace(/0$/, "")}</span>
+          <span>{high.toFixed(2)}</span>
         </div>
         {rows.map((row) => (
           <div
@@ -63,7 +77,7 @@ export default function ModelComparison() {
             <div className={styles.track}>
               <span
                 className={styles.bar}
-                style={{ transform: `scaleX(${row[metric]})` }}
+                style={close ? { transform: "none", left: `${at(row[metric]) * 100}%` } : { transform: `scaleX(${row[metric]})` }}
               />
             </div>
             <span className={styles.value}>{row[metric].toFixed(4)}</span>
@@ -71,14 +85,15 @@ export default function ModelComparison() {
         ))}
       </div>
       <p className="caption">
-        Higher values indicate better performance on this measure. The highlight
-        marks the highest reported value for {METRIC_LABELS[metric]}.
-        Populations differ. The axis runs from 0 to 1.
+        Higher is better. The highlight marks the best {METRIC_LABELS[metric]}.{" "}
+        {close
+          ? `This view runs from ${low.toFixed(2)} to ${high.toFixed(2)}, so gaps look bigger than they are.`
+          : "The axis runs from 0 to 1."}
       </p>
       <p className="note note--caveat" style={{ marginTop: "1.5rem" }}>
-        The GRU uses a smaller group of patients, 57.7% with heart failure at
-        twelve months and 54.8% at eighteen, against about 27% for the other
-        seven models. AUPRC rises with that share, so it flatters the GRU.{" "}
+        The GRU was tested on a smaller group: 57.7% of its cohort has heart
+        failure at twelve months and 54.8% at eighteen, against about 27% for
+        the other seven. AUPRC goes up with that share, so it flatters the GRU.{" "}
         <a href="#population">See both models on the same patients</a>.
       </p>
       <details className="data-table">

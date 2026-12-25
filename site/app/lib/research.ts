@@ -279,6 +279,9 @@ export const POPULATION_CHECK = [
     shared: 0.8382,
     interval: [0.806, 0.868],
     patients: 658,
+    cases: 379,
+    controls: 279,
+    absent: 748,
   },
   {
     window: "18m",
@@ -287,6 +290,9 @@ export const POPULATION_CHECK = [
     shared: 0.8495,
     interval: [0.821, 0.875],
     patients: 842,
+    cases: 464,
+    controls: 378,
+    absent: 883,
   },
 ] as const;
 

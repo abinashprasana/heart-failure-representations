@@ -1,29 +1,31 @@
 :root {
   color-scheme: dark;
-  --ink-900: #0b1016;
-  --ink-800: #10171f;
-  --ink-700: #17212b;
-  --ink-600: #24313e;
-  --bone-100: #f2efea;
-  --bone-300: #c9c8c5;
-  --bone-500: #a3a8ad;
-  --bone-700: #737d88;
-  --rose-400: #ed929c;
-  --rose-500: #c65162;
-  --rose-600: #a43d4d;
-  --rose-tint: #c6516212;
-  --rose-glow: #c6516233;
-  --steel-400: #89b8df;
+  --ink-900: #140a0d;
+  --ink-800: #1a0f13;
+  --ink-700: #27171c;
+  --ink-600: #3b242b;
+  --bone-100: #f6eee6;
+  --bone-300: #d3c5bf;
+  --bone-500: #a8958f;
+  --bone-700: #7d6a66;
+  --rose-400: #ff8a8f;
+  --rose-500: #d4213d;
+  --rose-600: #b3182f;
+  --rose-tint: #d4213d17;
+  --rose-glow: #d4213d45;
+  --steel-400: #7fa7c4;
   --steel-500: #518fbd;
-  --amber-500: #e1b975;
+  --amber-500: #e7b66b;
   --amber-tint: #e1b9750d;
-  --hairline: #c9d7e01c;
-  --hairline-strong: #c9d7e035;
+  --hairline: #f0dcd61f;
+  --hairline-strong: #f0dcd63b;
   --r-sm: 6px;
   --r-md: 12px;
   --gutter: clamp(1.25rem, 4.5vw, 4rem);
   --section-y: clamp(4.5rem, 8vw, 7rem);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --bar: #8d746f;
+  --rail: #f0dcd60f;
 }
 *,
 *::before,
@@ -62,16 +64,22 @@ h3,
 h4 {
   font-weight: 500;
   text-wrap: balance;
+  overflow-wrap: break-word;
+}
+h1,
+h2 {
+  font-family: var(--font-display), serif;
+  font-optical-sizing: auto;
 }
 h1 {
   font-size: clamp(2.5rem, 4.7vw, 4.5rem);
-  letter-spacing: -0.055em;
-  line-height: 1.08;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
 }
 h2 {
-  font-size: clamp(2rem, 3.5vw, 3.25rem);
-  letter-spacing: -0.045em;
-  line-height: 1.15;
+  font-size: clamp(2.35rem, 4.2vw, 4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
   max-width: 23ch;
 }
 h3 {
@@ -143,11 +151,7 @@ section {
 }
 .eyebrow {
   color: var(--rose-400);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
   margin-bottom: 1.25rem;
 }
 .section-head {
@@ -225,7 +229,7 @@ section {
 }
 .btn--primary:hover {
   color: #fff;
-  background: #b44455;
+  background: #c81f39;
 }
 .btn--ghost {
   color: var(--bone-100);
@@ -386,26 +390,18 @@ details.data-table[open] summary {
 .limitations p {
   font-size: 0.9375rem;
 }
-.closing {
-  position: relative;
-  border-block: 1px solid var(--hairline);
-  background:
-    radial-gradient(ellipse at 85% 50%, #c6516214, transparent 60%),
-    var(--ink-800);
-}
-.closing .shell {
-  display: flex;
-  gap: 2rem;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.closing h2 {
-  max-width: 24ch;
-  margin-bottom: 1.1rem;
-}
 .site-footer {
   padding-block: 3rem;
+}
+.site-footer .signature {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 2.5rem;
+  color: var(--bone-100);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1;
 }
 .site-footer .split {
   gap: 2rem 5rem;
@@ -505,14 +501,11 @@ details.data-table[open] summary {
   font: 1.65rem var(--font-mono);
   margin-bottom: 0.35rem;
 }
-.eyebrow {
-  font-size: 0.8125rem;
-}
 .caption {
   font-size: 0.875rem;
 }
 section.band {
-  background: linear-gradient(120deg, #121a23, var(--ink-800) 60%);
+  background: linear-gradient(120deg, #1f1216, var(--ink-800) 60%);
   border-block: 0;
 }
 .data-table summary {
@@ -567,4 +560,205 @@ section.band {
   display: grid;
   gap: 0.75rem;
   color: var(--bone-300);
+}
+
+/* Ivory paper for evidence. The same names mean ink here, so every chart works on both. */
+.sheet {
+  color-scheme: light;
+  --ink-900: #f4ede1;
+  --ink-800: #ece2d2;
+  --ink-700: #e2d5c1;
+  --ink-600: #d3c2aa;
+  --bone-100: #241418;
+  --bone-300: #523f43;
+  --bone-500: #634e4f;
+  --bone-700: #8d7873;
+  --rose-400: #a3142b;
+  --rose-500: #b3182f;
+  --rose-tint: #b3182f14;
+  --rose-glow: #b3182f33;
+  --steel-400: #35617f;
+  --amber-500: #7a4e0b;
+  --amber-tint: #b9781a17;
+  --hairline: #2414181f;
+  --hairline-strong: #24141847;
+  --bar: #9c8078;
+  --rail: #2414180d;
+  background: var(--ink-900);
+  color: var(--bone-100);
+}
+.sheet .segmented {
+  background: var(--ink-800);
+}
+.sheet .segmented button[aria-pressed="true"] {
+  background: #fffaf2;
+  color: var(--bone-100);
+  box-shadow: 0 1px 2px #24141833;
+}
+.sheet-part {
+  margin-top: var(--section-y);
+  scroll-margin-top: 2rem;
+}
+.sheet--joined {
+  padding-top: 0;
+}
+.sheet--joined > .shell {
+  padding-top: var(--section-y);
+  position: relative;
+}
+.sheet--joined > .shell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--hairline-strong);
+}
+.scene-section {
+  padding-bottom: clamp(3rem, 5vw, 5rem);
+}
+.questions {
+  display: grid;
+  gap: 1.75rem;
+  margin: 2.5rem 0 0;
+}
+.questions dt {
+  color: var(--rose-400);
+  font-size: 0.9375rem;
+}
+.questions dd {
+  margin: 0.35rem 0 0;
+  max-width: 54ch;
+  font-size: 1.0625rem;
+}
+.next-title {
+  margin-top: 4rem;
+}
+.next-steps li {
+  max-width: 62ch;
+  padding-left: 0.35rem;
+}
+.closing {
+  padding: 0;
+}
+/* A thin glass tube down the page edge that fills as you read. */
+.thread {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    .thread {
+      position: fixed;
+      z-index: 20;
+      display: block;
+      left: 0.5rem;
+      top: calc(72px + 6vh);
+      bottom: 6vh;
+      width: 7px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #ffffff3d, #ffffff0d 45%, #ffffff2e);
+      box-shadow: 0 0 0 0.5px #f0dcd64d, 0 0 0 1.5px #24141826;
+      overflow: hidden;
+    }
+    .thread::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #ff6a70, #b3182f 45%, #7c0c1e);
+      transform-origin: top;
+      animation: fill-thread linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes fill-thread {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.atmosphere {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+  pointer-events: none;
+}
+section.band {
+  background: none;
+}
+/* Paper lying on the dark bench, with light from the glass above falling across it. */
+.sheet {
+  position: relative;
+  overflow: clip;
+  border-radius: 4px;
+}
+.sheet > .shell {
+  position: relative;
+}
+section.sheet::before {
+  content: "";
+  position: absolute;
+  inset: -80px -80px auto;
+  height: 780px;
+  background: url(/art/caustic.webp) 0 0 / 620px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at 86% 6%, #000, transparent);
+  mask-image: radial-gradient(ellipse 62% 78% at 86% 6%, #000, transparent);
+  opacity: 0.27;
+  pointer-events: none;
+}
+section.sheet:nth-of-type(even)::before {
+  -webkit-mask-image: radial-gradient(ellipse 58% 74% at 98% 20%, #000, transparent);
+  mask-image: radial-gradient(ellipse 58% 74% at 98% 20%, #000, transparent);
+}
+section.sheet--joined::before {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  section.sheet::before {
+    animation: light-drift 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes light-drift {
+  from {
+    transform: translate(-46px, -30px) scale(1.02);
+  }
+  to {
+    transform: translate(46px, 34px) scale(1.09) rotate(1.4deg);
+  }
+}
+@media (min-width: 1100px) {
+  .sheet:where(section) {
+    margin-inline: 1.9rem;
+    border-radius: 14px;
+    box-shadow: 0 40px 80px -40px #000c;
+  }
+  .sheet:where(section):has(+ .sheet--joined) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+  }
+  .sheet--joined:where(section) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+[data-still="true"] *,
+[data-still="true"] *::before,
+[data-still="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Two scenes in a row share one stretch of dark, so the gap between them can be smaller. */
+#population {
+  padding-bottom: calc(var(--section-y) * 0.55);
+}
+#population + #ablation {
+  padding-top: calc(var(--section-y) * 0.75);
 }

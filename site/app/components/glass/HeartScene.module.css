@@ -1,0 +1,103 @@
+.scene {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  min-height: min(calc(100svh - 72px), 960px);
+}
+.scene[data-opening="false"] {
+  min-height: min(84svh, 780px);
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 82%, var(--ink-900)),
+    linear-gradient(90deg, #140a0dd9, #140a0d73 38%, transparent 58%);
+  pointer-events: none;
+}
+.scene[data-opening="false"] .stage::after {
+  background: linear-gradient(var(--ink-900), transparent 14%, transparent 84%, var(--ink-900)),
+    linear-gradient(90deg, #140a0dd9, #140a0d73 38%, transparent 58%);
+}
+.stage img,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.stage canvas {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.scene[data-live="true"] canvas {
+  opacity: 1;
+}
+.copy {
+  position: relative;
+  pointer-events: none;
+}
+.copy > * {
+  max-width: min(34rem, 46%);
+}
+.copy :is(a, button) {
+  pointer-events: auto;
+}
+.pause {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1.25rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--bone-300);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-underline-offset: 0.35em;
+}
+.pause:hover {
+  color: var(--bone-100);
+}
+@media (max-width: 899px) {
+  .scene,
+  .scene[data-opening="false"] {
+    display: block;
+    min-height: 0;
+    padding-top: 2.75rem;
+  }
+  .copy > * {
+    max-width: 34rem;
+  }
+  .stage {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 1 / 1.02;
+    max-height: 72svh;
+    margin-top: 1rem;
+    width: 100%;
+  }
+  .stage::after,
+  .scene[data-opening="false"] .stage::after {
+    background: linear-gradient(var(--ink-900), transparent 14%, transparent 84%, var(--ink-900));
+  }
+  .stage img,
+  .stage canvas {
+    object-position: 93% 50%;
+  }
+  .scene {
+    display: flex;
+    flex-direction: column;
+  }
+  .copy {
+    order: -1;
+  }
+}

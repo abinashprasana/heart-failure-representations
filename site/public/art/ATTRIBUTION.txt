@@ -1,0 +1,18 @@
+The photographs of glass in this folder are AI-generated pictures, made for this site with
+Higgsfield: valve-tube, heart-empty, heart-full, vessels-empty, vessels-full and cylinders.
+leak-timestamp and leak-admission are stills of the finished valve scene.
+
+caustic is light through a wavy surface, worked out in code (rays counted where they land).
+
+The liquid, valve, beads, scale and every movement are drawn in code (app/components/glass).
+The liquid follows Jos Stam, "Stable Fluids" (SIGGRAPH 1999); fine detail is carried along the
+flow with the two-phase method in Alex Vlachos, "Water Flow in Portal 2" (SIGGRAPH 2010).
+
+The ink is moved with a MacCormack step, and the surface is a line of coupled waves. The
+reshaping drop is ray-marched, and the clinical graph is three.js with its own glass shader.
+
+Theme inspired by the Blaschka glass models. No museum photograph was used or copied.
+Illustrations only: not patient records, and not a medical simulation.
+
+The logo in /brand is an original vector drawing made for this site. Its lettering is Bodoni Moda
+(SIL Open Font License), converted to outlines. The share image uses heart-full.

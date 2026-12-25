@@ -12,7 +12,7 @@ export default function FeatureRankings() {
   return (
     <div>
       <div className="controls">
-        <p className={styles.label}>Top ten features / reported order</p>
+        <p className={styles.label}>Top ten, in the order I reported them</p>
         <WindowToggle
           value={window}
           onChange={(w) => {

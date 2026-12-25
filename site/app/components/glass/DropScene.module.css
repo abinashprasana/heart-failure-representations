@@ -1,0 +1,53 @@
+.scene {
+  margin-top: 1.5rem;
+}
+.stage {
+  aspect-ratio: 1.5;
+  margin-inline: -8%;
+}
+.stage canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s var(--ease);
+}
+.scene[data-live="true"] canvas {
+  opacity: 1;
+}
+.scene figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.9rem;
+  color: var(--bone-500);
+  font-size: 0.9375rem;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+}
+.choices button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone-500);
+  font-size: 0.9375rem;
+  transition: color 0.3s var(--ease);
+}
+.choices button:hover {
+  color: var(--bone-100);
+}
+.choices button[aria-pressed="true"] {
+  color: var(--rose-400);
+}
+@media (max-width: 899px) {
+  .scene {
+    margin: 0;
+  }
+  .stage {
+    max-height: 46svh;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}

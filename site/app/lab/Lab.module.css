@@ -56,7 +56,7 @@
 .prediction {
   padding: clamp(1.5rem, 3vw, 2.5rem);
   background:
-    radial-gradient(ellipse at 90% 10%, #c6516216, transparent 55%),
+    radial-gradient(ellipse at 90% 10%, #d4213d1f, transparent 55%),
     var(--ink-800);
   border: 1px solid var(--hairline);
   border-radius: 12px;
@@ -106,7 +106,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--bone-500);
 }
 .truth {
@@ -144,7 +144,7 @@
   font-size: 1.15rem;
 }
 .whatIfHead span {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--rose-400);
 }
 .whatIf > p {
@@ -204,7 +204,7 @@
   margin-bottom: 0.65rem;
 }
 .badge {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--bone-500);
   border: 1px solid var(--hairline-strong);
   padding: 0.25rem 0.5rem;
@@ -217,7 +217,7 @@
 .shapLegend {
   display: flex;
   justify-content: space-between;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--bone-500);
   gap: 1rem;
   padding-bottom: 0.75rem;
@@ -244,7 +244,7 @@
   gap: 1rem;
   justify-content: space-between;
   color: var(--bone-500);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   margin: 0.2rem 0 0.5rem;
 }
 .shapTrack {
@@ -324,6 +324,49 @@
     font-size: 0.75rem;
   }
   .meterLabels {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
+}
+
+/* The probability, shown as liquid in a glass tube. */
+.label {
+  color: var(--bone-300);
+  font-size: 0.9375rem;
+}
+.gaugeValue {
+  font-family: var(--font-display), serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--bone-100);
+}
+.meter {
+  height: 34px;
+  border-radius: 17px;
+  overflow: hidden;
+  background: linear-gradient(#ffffff47, #ffffff0a 26%, #ffffff05 70%, #ffffff24);
+  box-shadow: inset 0 0 0 1px #f6eee64d, inset 0 -7px 10px -7px #ffffff4d, 0 14px 26px -16px #d4213d99;
+}
+.meterFill {
+  inset: 3px;
+  border-radius: 14px 2px 2px 14px;
+  background: linear-gradient(#ff7a7e 0, #b3182f 24%, #5e0716 62%, #e0364c 94%);
+  transition: transform 0.7s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.meter::after {
+  content: "";
+  position: absolute;
+  inset: 5px 14px auto;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ffffffa6 8%, #ffffff80 80%, transparent);
+}
+.meterThreshold {
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  background: var(--bone-100);
+}
+.explanation {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 12px;
 }
