@@ -1,3 +1,13 @@
+const TRAINING = [
+  ["Logistic Regression", "C from 0.01 to 10", "SMOTE"],
+  ["MLP", "Three hidden-layer layouts", "SMOTE"],
+  ["SVM", "Radial kernel, C from 0.1 to 10", "SMOTE"],
+  ["Random Forest", "100 to 800 trees", "SMOTE and balanced subsamples"],
+  ["XGBoost", "Four depth, rate and tree-count settings", "SMOTE"],
+  ["FT-Transformer", "Three layers, eight attention heads", "SMOTE"],
+  ["GRU", "Two layers of 64 units", "Weighted loss"],
+  ["GraphSAGE", "Two layers of 64 units", "Weighted loss"],
+];
 export default function Evaluation() {
   return (
     <div className="evaluation">
@@ -60,30 +70,36 @@ export default function Evaluation() {
         </table>
       </div>
       <details className="data-table">
-        <summary>A closer look at the modelling choices</summary>
-        <div className="insights">
-          <article>
-            <h3>Selection before evaluation</h3>
-            <p>
-              The study uses a random seed of 42 and selects model settings
-              using validation AUROC. Precision, recall and F1 describe the
-              fixed 0.5 threshold; probability calibration was outside scope.
-            </p>
-          </article>
-          <article>
-            <h3>Additional graph experiments</h3>
-            <p>
-              Node2Vec learns embeddings from graph walks. Random projection
-              provides a simpler comparison. GraphSAGE embeddings were also
-              passed to XGBoost and Random Forest. These supplementary pipelines
-              are separate from the end-to-end GraphSAGE model in the
-              eight-model comparison.
-            </p>
-          </article>
+        <summary>How each model was trained</summary>
+        <div
+          className="table-wrap"
+          tabIndex={0}
+          role="region"
+          aria-label="Training setup for each model"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Setup</th>
+                <th scope="col">Class imbalance</th>
+              </tr>
+            </thead>
+            <tbody className="prose-cells">
+              {TRAINING.map(([model, setup, imbalance]) => (
+                <tr key={model}>
+                  <th scope="row">{model}</th>
+                  <td>{setup}</td>
+                  <td>{imbalance}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         <p className="caption">
-          Sources: Sections 3.4.3, 3.5, 3.6.1 and 4.4. Native Neo4j HashGNN
-          results are discussed in Graph research.
+          Settings were chosen on validation AUROC with random seed 42.
+          Precision, recall and F1 use a fixed 0.5 threshold. Sources: Table 3.4
+          and Sections 3.5.1 to 3.5.4.
         </p>
       </details>
     </div>

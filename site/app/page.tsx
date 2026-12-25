@@ -1,10 +1,14 @@
 import Evaluation from "./components/Evaluation";
+import Conclusions from "./components/Conclusions";
 import Hero from "./components/Hero";
 import RepresentationMorph from "./components/RepresentationMorph";
 import CohortFunnel from "./components/diagrams/CohortFunnel";
 import FeatureSchema from "./components/diagrams/FeatureSchema";
 import LeakageFix from "./components/diagrams/LeakageFix";
+import WindowStudy from "./components/diagrams/WindowStudy";
 import ModelComparison from "./components/charts/ModelComparison";
+import GraphVariants from "./components/charts/GraphVariants";
+import PopulationCheck from "./components/charts/PopulationCheck";
 import AblationChart from "./components/charts/AblationChart";
 import FeatureRankings from "./components/charts/FeatureRankings";
 import GraphResearch from "./components/graph/GraphResearch";
@@ -30,20 +34,28 @@ export default function Home() {
               heart failure classification enough to justify the added
               complexity.
             </p>
+            <p className="caption">
+              Dissertation: Comparing Aggregated, Sequential, and Graph-Based
+              Patient Representations for Heart Failure Risk Stratification
+              Using MIMIC-IV. MSc Artificial Intelligence, Dublin Business
+              School, 2026.
+            </p>
           </div>
           <div className="research-questions">
             <div className="research-question">
               <span>RQ1</span>
               <p>
                 Does an admission sequence or patient-similarity graph
-                outperform an aggregated feature vector?
+                outperform an aggregated feature vector, and does deep learning
+                change which one wins?
               </p>
             </div>
             <div className="research-question">
               <span>RQ2</span>
               <p>
-                What does richer information add, and how much signal comes from
-                medication history?
+                What does richer information add? Tested first by removing
+                medication history, then by training on the clinical graph
+                itself.
               </p>
             </div>
             <p className="caption">
@@ -90,9 +102,10 @@ export default function Home() {
           <CohortFunnel />
           <p className="caption">
             Controls are matched three to one, relaxing to two to one above age
-            eighty where the pool is smaller. The sequence-eligible subset
-            contains fewer patients than the full matched cohort.
+            eighty where the pool is smaller. Every case is sequence-eligible,
+            but only about three in ten controls are.
           </p>
+          <WindowStudy />
         </div>
       </section>
       <section id="features" className="band">
@@ -132,16 +145,16 @@ export default function Home() {
                 Matching the index admission by <code>hadm_id</code> removes its
                 events regardless of their timestamps. Rerunning the full
                 pipeline afterwards moved AUROC by less than 0.01 for every
-                model and lowered AUPRC by 0.02 to 0.05.
+                model and lowered AUPRC by roughly 0.02 to 0.05 for most.
               </p>
             </article>
             <article>
-              <h3>A remaining preprocessing limitation</h3>
+              <h3>A second shortcut, also removed</h3>
               <p>
-                Diagnosis and medication selection thresholds are fitted on
-                training data. The laboratory missingness cutoff uses the full
-                window cohort. This preprocessing asymmetry remains a limitation
-                of the evaluation.
+                The GRU first received the time from each admission to the index
+                date. That one feature explained most of its early advantage, and
+                no other model had an equivalent. It was dropped to keep the
+                comparison fair (Section 3.5.2).
               </p>
             </article>
           </div>
@@ -182,6 +195,7 @@ export default function Home() {
           </div>
           <Evaluation />
           <ModelComparison />
+          <GraphVariants />
           <div className="insights">
             <article>
               <h3>GraphSAGE finds more labelled cases</h3>
@@ -204,7 +218,22 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section id="ablation" className="band">
+      <section id="population" className="band">
+        <div className="shell">
+          <div className="section-head">
+            <p className="eyebrow">Same patients</p>
+            <h2>Most of the GRU&apos;s gap comes from who was tested</h2>
+            <p>
+              Cases needed two admissions in the window; controls did not. Many
+              controls therefore have an almost empty record, which makes them
+              easy to rule out. The GRU never sees those patients, so this check
+              scores XGBoost without them too.
+            </p>
+          </div>
+          <PopulationCheck />
+        </div>
+      </section>
+      <section id="ablation">
         <div className="shell">
           <div className="section-head">
             <p className="eyebrow">Medication ablation</p>
@@ -220,7 +249,7 @@ export default function Home() {
           <AblationChart />
         </div>
       </section>
-      <section id="interpretability">
+      <section id="interpretability" className="band">
         <div className="shell">
           <div className="section-head">
             <p className="eyebrow">Interpretability</p>
@@ -238,28 +267,47 @@ export default function Home() {
           <FeatureRankings />
           <div className="insights">
             <article>
-              <h3>Feature importance is model-specific</h3>
+              <h3>Some agreement, on a small overlap</h3>
               <p>
-                SHAP describes what a trained model used. A high rank does not
-                establish a causal relationship or make a feature a treatment
-                target.
+                The two models share only four of their top fifteen features at
+                each window. Those four rank similarly (Spearman 0.80), with
+                polypharmacy count first, but four features are too few to be
+                statistically meaningful. A high rank also does not show cause.
               </p>
             </article>
             <article>
               <h3>Attention needs a different reading</h3>
               <p>
-                The FT-Transformer&apos;s attention weights were close to
-                uniform and agreed weakly with the SHAP rankings. They are not
-                presented here as equivalent feature explanations.
+                The FT-Transformer&apos;s attention was close to uniform, a
+                1.28 to 1 range at twelve months. It shared fewer than three
+                top features with XGBoost, too few to compare, so it is not
+                shown as a feature ranking.
               </p>
             </article>
           </div>
         </div>
       </section>
+      <section id="conclusions">
+        <div className="shell">
+          <div className="section-head">
+            <p className="eyebrow">Conclusions</p>
+            <h2>
+              Representation mattered
+              <br />
+              less than expected
+            </h2>
+            <p>
+              Both research questions have an answer on this cohort. How far
+              those answers travel depends on the limits that follow.
+            </p>
+          </div>
+          <Conclusions />
+        </div>
+      </section>
       <section id="limitations" className="band">
         <div className="shell">
           <div className="section-head">
-            <p className="eyebrow">Limitations</p>
+            <p className="eyebrow">Limitations and next steps</p>
             <h2>Where the evidence ends</h2>
             <p>
               The results are useful only with their study conditions in view.
@@ -273,16 +321,16 @@ export default function Home() {
                 "All results come from held-out splits of one academic medical centre's data. Performance in another hospital or population has not been established.",
               ],
               [
-                "Different model populations",
-                "The GRU requires usable in-window admission sequences. HashGNN also uses a smaller sequence-eligible population and different starting features. Their scores cannot be treated as like-for-like alternatives to the full-cohort models.",
+                "Cases have more recorded history than controls",
+                "Only cases needed two admissions in the window, so part of every full-cohort score reflects having a record at all. The GRU and HashGNN use smaller populations, and their scores are not like-for-like with the other models.",
               ],
               [
                 "A fixed, uncalibrated threshold",
                 "Classification uses a 0.5 threshold. Calibration and threshold selection for clinical use were outside the study, and performance differences were not significance-tested.",
               ],
               [
-                "Sequence and graph remain separate",
-                "The study did not combine temporal and relational modelling. A temporal graph approach would require a separate investigation.",
+                "Small differences in preparation",
+                "The laboratory missingness cutoff uses the full window cohort, not only training data. The similarity graph uses Euclidean distance at twelve months and cosine at eighteen, and GraphSAGE sees validation and test patients' features, not their labels, while training.",
               ],
               [
                 "Retrospective classification",
@@ -295,28 +343,28 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-      <section id="future">
-        <div className="shell split">
-          <div>
-            <p className="eyebrow">Next research steps</p>
-            <h2>Test beyond this cohort</h2>
-          </div>
-          <div>
-            <p>
-              External validation would test whether these results hold in
-              another hospital. Calibration would examine how well predicted
-              probabilities agree with observed outcomes and whether the 0.5
-              threshold is appropriate.
-            </p>
-            <p>
-              A relationship-aware temporal graph is a further direction:
-              learning from the admission sequence and clinical connections
-              together. This was proposed, not implemented, in the study.
-            </p>
-            <p className="caption">Source: Section 5.5.</p>
-          </div>
+          <h3 style={{ margin: "4rem 0 0" }}>What should come next</h3>
+          <ol className="next-steps">
+            <li>
+              <strong>External validation</strong> on another hospital&apos;s
+              records.
+            </li>
+            <li>
+              <strong>Calibration</strong>, to test whether predicted
+              probabilities and the 0.5 threshold hold up.
+            </li>
+            <li>
+              <strong>A relationship-aware GraphSAGE</strong> trained on the
+              clinical graph, with its own learned step for each link type.
+            </li>
+            <li>
+              <strong>A temporal graph model</strong> that reads admission order
+              and clinical links together.
+            </li>
+          </ol>
+          <p className="caption">
+            Proposed in Section 5.5, not built in the study.
+          </p>
         </div>
       </section>
       <section id="try" className="closing">

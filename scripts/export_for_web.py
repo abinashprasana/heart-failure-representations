@@ -18,6 +18,7 @@ import pandas as pd
 from imblearn.over_sampling import SMOTE
 from xgboost import XGBClassifier
 import shap
+from sklearn.metrics import roc_auc_score
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static_results")
@@ -28,6 +29,10 @@ SEED = 42
 N_TRAIN = 6000          # synthetic patients used to fit each demo model
 N_LIBRARY = 400         # synthetic patients shipped to the browser with precomputed SHAP
 N_SHAP_TOP = 20         # contributions stored per library patient
+# How far heart failure patients sit from controls, as a share of the hand-picked gaps below.
+# At 1.0 the 195 independent signals add up to perfect separation and every prediction is
+# 0% or 100%. This value lets the classes overlap, so editing an input moves the prediction.
+EFFECT = 0.45
 
 # Labs the real pipeline kept mean/last for; the other four survive only as a tested flag,
 # having failed the >30% missingness filter (fibrinogen, glucose_bg, calcium, bands).
@@ -94,6 +99,7 @@ def icd_prevalence(icd_names, rng):
             base = rng.uniform(0.03, 0.30)
             hf[name] = min(0.9, base * rng.uniform(1.0, 1.35))
             ctrl[name] = base
+        hf[name] = ctrl[name] + EFFECT * (hf[name] - ctrl[name])
     return hf, ctrl
 
 
@@ -109,7 +115,8 @@ def generate(n, names, parts, hf_prev, ctrl_prev, seed):
 
     total = np.zeros(n)
     for group in parts["meds"]:
-        lam = np.where(labels == 1, 1.9 if group in HF_ELEVATED_DRUGS else 0.7, 0.55)
+        gap = 1.35 if group in HF_ELEVATED_DRUGS else 0.15
+        lam = np.where(labels == 1, 0.55 + EFFECT * gap, 0.55)
         counts = rng.poisson(lam)
         cols[group] = counts
         total = total + counts
@@ -123,13 +130,15 @@ def generate(n, names, parts, hf_prev, ctrl_prev, seed):
     for name in parts["mean"]:
         lab = name[: -len("_mean")]
         hf_m, hf_s, c_m, c_s = LAB_STATS[lab]
-        mu = np.where(labels == 1, hf_m, c_m)
-        sd = np.where(labels == 1, hf_s, c_s)
+        mu = np.where(labels == 1, c_m + EFFECT * (hf_m - c_m), c_m)
+        sd = np.where(labels == 1, c_s + EFFECT * (hf_s - c_s), c_s)
         drawn = np.clip(rng.normal(mu, sd), 0, None)
+        latest = np.clip(rng.normal(mu, sd), 0, None)
         tested = cols[f"{lab}_tested"].astype(bool)
-        # the real pipeline median-imputes untested labs rather than zero-filling
-        cols[name] = np.where(tested, drawn, mu).round(2)
-        cols[f"{lab}_last"] = np.where(tested, np.clip(rng.normal(mu, sd), 0, None), mu).round(2)
+        # Untested labs get the column median, as in the real pipeline. The fill must not depend
+        # on the label: a class-specific value would hand the model the answer.
+        cols[name] = np.where(tested, drawn, np.median(drawn[tested])).round(2)
+        cols[f"{lab}_last"] = np.where(tested, latest, np.median(latest[tested])).round(2)
 
     frame = pd.DataFrame(cols)[names]
     return frame, labels
@@ -201,6 +210,8 @@ def build_window(window, names, parts, hf_prev, ctrl_prev, offset):
 
     lib_X, lib_y = generate(N_LIBRARY, names, parts, hf_prev, ctrl_prev, SEED + offset + 99)
     proba = model.predict_proba(lib_X)[:, 1]
+    print(f"  {window}: library AUROC {roc_auc_score(lib_y, proba):.4f}, "
+          f"{np.mean((proba > 0.1) & (proba < 0.9)):.0%} of predictions between 10% and 90%")
     values = shap.TreeExplainer(model).shap_values(lib_X)
     base_value = float(np.ravel(shap.TreeExplainer(model).expected_value)[0])
 

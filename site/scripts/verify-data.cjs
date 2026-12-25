@@ -22,10 +22,18 @@ function loadTs(relative) {
   );
   return module.exports;
 }
-const { modelResults, FEATURE_RANKINGS, HASHGNN_RESULTS, signedChange } =
+const {
+  modelResults,
+  FEATURE_RANKINGS,
+  HASHGNN_RESULTS,
+  GRAPH_VARIANTS,
+  WINDOW_CAPTURE,
+  signedChange,
+} =
   loadTs("app/lib/research.ts");
 const { clinicalGraph, graphSelection } = loadTs("app/lib/clinicalGraph.ts");
 const { predict } = loadTs("app/lib/xgboost.ts");
+const { featureLabel } = loadTs("app/lib/naming.ts");
 // Independent transcription of dissertation Tables 4.6 and 4.7, in canonical display order.
 // Each entry is AUROC, AUPRC, F1, precision, recall. Do not replace this fixture with a data-file import.
 const expected = {
@@ -183,4 +191,39 @@ for (let admission = 0; admission < 3; admission++) {
 }
 console.log(
   "Verified 64 ablation values, 12 displayed secondary values, signed improvement, and all three admission selections.",
+);
+
+// Independent transcription of Table 4.4, plus Section 3.3.2's capture figure.
+assert.equal(GRAPH_VARIANTS.length, 7);
+for (const [label, w12, w18] of [
+  ["GraphSAGE, end to end", [0.9452, 0.8356], [0.9471, 0.8178]],
+  ["GraphSAGE embedding, XGBoost", [0.9432, 0.8367], [0.9452, 0.8124]],
+  ["GraphSAGE embedding, Random Forest", [0.9435, 0.8191], [0.9466, 0.8193]],
+]) {
+  const v = GRAPH_VARIANTS.find((r) => r.label === label);
+  assert.deepEqual([v["12m"].auroc, v["12m"].auprc], w12);
+  assert.deepEqual([v["18m"].auroc, v["18m"].auprc], w18);
+}
+assert.equal(WINDOW_CAPTURE.find((w) => w.months === 12).captured, 71.27);
+// Every diagnosis code has a readable name.
+for (const f of schema.features)
+  assert.ok(!featureLabel(f).startsWith("Diagnosis "), `Unnamed code ${f}`);
+// The lab is only useful if predictions vary and the fill for untested labs ignores the label.
+for (const window of ["12m", "18m"]) {
+  const { patients } = readJson(`patients_${window}.json`);
+  const middle = patients.filter((q) => q.p > 0.1 && q.p < 0.9).length;
+  assert.ok(middle / patients.length > 0.4, `${window}: predictions too extreme`);
+  for (const tested of schema.features.filter((f) => f.endsWith("_tested"))) {
+    const mean = schema.features.indexOf(tested.replace("_tested", "_mean"));
+    if (mean < 0) continue;
+    const fills = new Set(
+      patients
+        .filter((q) => q.x[schema.features.indexOf(tested)] === 0)
+        .map((q) => q.x[mean]),
+    );
+    assert.ok(fills.size <= 1, `${window}: ${tested} fill depends on the patient`);
+  }
+}
+console.log(
+  "Verified seven graph variants, diagnosis names, and that the lab data varies without leaking its label.",
 );

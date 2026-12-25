@@ -61,8 +61,9 @@ export default function LeakageFix() {
         </p>
       </figcaption>
       <p className="caption">
-        Schematic timing, not a patient record. Source: the dissertation's
-        data-leakage investigation.
+        Schematic timing, not a patient record. Source: feature engineering
+        code (stage 04) and project records; the exclusion rule is in Section
+        3.3.1.
       </p>
     </figure>
   );

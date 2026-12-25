@@ -235,3 +235,67 @@ export const HASHGNN_RESULTS = [
     recall: 0.6358,
   },
 ] as const;
+
+// Section 4.4: seven classifiers built on the patient-similarity graph. Table 4.4 reports the
+// GraphSAGE rows; the others appear in Figures 4.3 and 4.4 and the exported summary.
+const GRAPH_VARIANT_NAMES = {
+  "GraphSAGE (end-to-end)": "GraphSAGE, end to end",
+  "GraphSAGE-emb+RF": "GraphSAGE embedding, Random Forest",
+  "GraphSAGE-emb+XGBoost": "GraphSAGE embedding, XGBoost",
+  "RandProj+XGBoost": "Random projection, XGBoost",
+  "RandProj+RF": "Random projection, Random Forest",
+  "Node2Vec+RF": "Node2Vec, Random Forest",
+  "Node2Vec+XGBoost": "Node2Vec, XGBoost",
+};
+export const GRAPH_VARIANTS = Object.entries(GRAPH_VARIANT_NAMES).map(
+  ([key, label]) => {
+    const pick = (window: ObservationWindow) => {
+      const row = results.graph_models.find(
+        (r) => r.model === key && r.window === window,
+      );
+      if (!row) throw new Error(`Missing graph variant: ${window} ${key}`);
+      return row;
+    };
+    return { label, "12m": pick("12m"), "18m": pick("18m") };
+  },
+);
+
+// Section 3.3.2 and Figure 3.3: share of two-year pre-diagnosis activity each window captures.
+export const WINDOW_CAPTURE = [
+  { months: 3, captured: 34.3 },
+  { months: 6, captured: 50.27 },
+  { months: 9, captured: 61.66 },
+  { months: 12, captured: 71.27 },
+  { months: 18, captured: 86.65 },
+];
+
+// Post-submission check from scripts/check_population.py, not a dissertation result. XGBoost is
+// retrained with the study's settings, so its full-cohort AUROC differs slightly from Table 4.6.
+export const POPULATION_CHECK = [
+  {
+    window: "12m",
+    emptyControls: 73.0,
+    full: 0.956,
+    shared: 0.8382,
+    interval: [0.806, 0.868],
+    patients: 658,
+  },
+  {
+    window: "18m",
+    emptyControls: 69.5,
+    full: 0.9549,
+    shared: 0.8495,
+    interval: [0.821, 0.875],
+    patients: 842,
+  },
+] as const;
+
+// Section 2.3. Cohorts and outcomes differ, so these figures are context, not a ranking.
+export const PRIOR_STUDIES = [
+  ["Choi et al. (2017)", "Sutter Palo Alto, primary care", "GRU", "Heart failure", "0.777 to 0.883"],
+  ["Jung, Kim and Hwang (2024)", "MIMIC-IV, diagnoses only", "XGBoost", "Heart failure", "0.557 to 0.693"],
+  ["Boll et al. (2024)", "MIMIC-III, similarity graph", "Graph transformer", "Heart failure", "0.7925"],
+  ["Li et al. (2022)", "eICU, over 200 hospitals", "XGBoost", "Mortality", "0.824"],
+  ["Ashrafi et al. (2024)", "MIMIC-III, heavily filtered", "XGBoost", "Mortality", "0.9228"],
+  ["Li et al. (2025)", "MIMIC-IV, acute heart failure", "XGBoost", "Mortality", "0.82"],
+] as const;

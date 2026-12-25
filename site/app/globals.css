@@ -557,3 +557,14 @@ section.band {
     margin-bottom: 3rem;
   }
 }
+.table-wrap .prose-cells td {
+  font-family: inherit;
+  color: var(--bone-300);
+}
+.next-steps {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+  color: var(--bone-300);
+}

@@ -229,7 +229,7 @@ export default function LabClient() {
                 className={styles.slider}
                 type="range"
                 min={0}
-                max={30}
+                max={Math.max(30, patient.x[featureIndex.polypharmacy_count])}
                 value={current("polypharmacy_count")}
                 onChange={(e) =>
                   setOverride("polypharmacy_count", Number(e.target.value))

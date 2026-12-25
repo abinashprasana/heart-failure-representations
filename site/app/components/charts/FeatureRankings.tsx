@@ -1,15 +1,9 @@
 "use client";
 import { useState } from "react";
 import { FEATURE_RANKINGS, type ObservationWindow } from "../../lib/research";
-import { featureLabel } from "../../lib/naming";
+import { featureLabel as label } from "../../lib/naming";
 import WindowToggle from "../WindowToggle";
 import styles from "./FeatureRankings.module.css";
-const label = (name: string) =>
-  name === "Other"
-    ? "Other medications"
-    : name === "icd_Y92"
-      ? "Place of occurrence (Y92)"
-      : featureLabel(name);
 export default function FeatureRankings() {
   const [window, setWindow] = useState<ObservationWindow>("12m");
   const [selected, setSelected] = useState<string | null>("polypharmacy_count");

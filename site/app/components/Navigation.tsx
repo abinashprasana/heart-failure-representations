@@ -7,6 +7,7 @@ const links = [
   ["Methods", "/#representations"],
   ["Graph research", "/#graph-research"],
   ["Results", "/#results"],
+  ["Conclusions", "/#conclusions"],
   ["Model lab", "/lab"],
 ];
 export default function Navigation() {
@@ -22,18 +23,16 @@ export default function Navigation() {
         name,
         el: document.getElementById(href.split("#")[1]),
       }));
-    const observer = new IntersectionObserver(
-      () => {
-        const threshold = window.innerHeight * 0.45;
-        const current = targets
-          .filter((t) => t.el && t.el.getBoundingClientRect().top < threshold)
-          .at(-1);
-        setActive(current?.name ?? "Overview");
-      },
-      { rootMargin: "-15% 0px -50% 0px", threshold: 0 },
-    );
-    targets.forEach((t) => t.el && observer.observe(t.el));
-    return () => observer.disconnect();
+    const update = () => {
+      const threshold = window.innerHeight * 0.45;
+      const current = targets
+        .filter((t) => t.el && t.el.getBoundingClientRect().top < threshold)
+        .at(-1);
+      setActive(current?.name ?? "Overview");
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
   }, []);
   const menu = useRef<HTMLDetailsElement>(null);
   return (

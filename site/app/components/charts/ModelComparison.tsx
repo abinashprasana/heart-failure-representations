@@ -76,9 +76,10 @@ export default function ModelComparison() {
         Populations differ. The axis runs from 0 to 1.
       </p>
       <p className="note note--caveat" style={{ marginTop: "1.5rem" }}>
-        The GRU uses a smaller, sequence-eligible population with a different
-        heart failure prevalence. Its scores are not a controlled comparison
-        with the other seven models; both AUROC and AUPRC need that context.
+        The GRU uses a smaller group of patients, 57.7% with heart failure at
+        twelve months and 54.8% at eighteen, against about 27% for the other
+        seven models. AUPRC rises with that share, so it flatters the GRU.{" "}
+        <a href="#population">See both models on the same patients</a>.
       </p>
       <details className="data-table">
         <summary>View the five main metrics</summary>

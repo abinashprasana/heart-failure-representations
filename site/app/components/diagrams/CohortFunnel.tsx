@@ -14,12 +14,14 @@ export default function CohortFunnel() {
             window: "12 months",
             eligible: "2,520",
             matched: "9,371",
+            split: "2,520 cases, 6,851 controls",
             sequence: "4,368",
           },
           {
             window: "18 months",
             eligible: "3,099",
             matched: "11,496",
+            split: "3,099 cases, 8,397 controls",
             sequence: "5,658",
           },
         ].map((w) => (
@@ -30,17 +32,17 @@ export default function CohortFunnel() {
                 [
                   "Eligible heart failure cases",
                   w.eligible,
-                  "Two or more pre-index admissions",
+                  "Two or more admissions in the window",
                 ],
                 [
                   "Matched cohort",
                   w.matched,
-                  "Cases and age/gender-matched controls",
+                  w.split,
                 ],
                 [
                   "Sequence-eligible subset",
                   w.sequence,
-                  "Usable admission history for the GRU",
+                  "At least one admission in the window",
                 ],
               ].map(([label, note, detail]) => (
                 <li key={label}>
