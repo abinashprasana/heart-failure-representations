@@ -56,16 +56,19 @@ void main() {
   if (p.x < 480.0) {
     // The flask: everything that falls in swirls, then becomes one colour.
     float surface = mix(395.0, 300.0, lit.x) + sin(p.x * 0.03 + time * 0.9) * 0.6
-      - (texture(field, vec2((p.x - 162.0) / 260.0, 0.5)).w * 255.0 - 128.0) / 16.0;
+      - (smoothly(field, vec2((p.x - 162.0) / 260.0, 0.5)).w * 255.0 - 128.0) / 16.0;
     amount = smoothstep(surface - 1.2, surface + 1.2, p.y);
     vec2 cell = (p - vec2(162.0, 258.0)) / vec2(260.0, 262.0);
-    vec3 f = texture(field, clamp(cell, 0.0, 1.0)).xyz;
+    vec3 f = smoothly(field, clamp(cell, 0.0, 1.0)).xyz;
     vec2 flow = (f.yz * 255.0 - 128.0) * 1.1;
     float grain = carried(p, flow, vec2(0.018, 0.024));
-    float dye = texture(field, clamp(cell + (vec2(grain) - 0.47) * 0.10, 0.0, 1.0)).x;
-    liquid = ruby * (0.58 + grain * 0.95);
-    liquid += (ruby * vec3(0.5, 0.6, 0.4) + vec3(0.30, 0.115, 0.018)) * smoothstep(0.05, 0.75, dye) * (0.5 + grain);
-    liquid += vec3(0.95, 0.24, 0.20) * smoothstep(2.4, 0.0, abs(p.y - surface)) * 0.45;
+    // What falls in is a denser drop of the same history: it folds, thins and disappears.
+    vec2 fold = vec2(cloud(p * 0.034 - flow * 0.012 + time * 0.03), cloud(p * 0.034 + 31.0 - flow * 0.012)) - 0.47;
+    float dye = smoothstep(0.0, 1.0, (smoothly(field, clamp(cell + fold * 0.10, 0.0, 1.0)).x + smoothly(field, clamp(cell - fold.yx * 0.07 + 0.012, 0.0, 1.0)).x) * 0.55);
+    float glint = min(ruby.r, max(ruby.g, ruby.b));
+    liquid = (ruby - glint) * exp((grain - 0.47) * 1.7);
+    liquid += vec3(0.30, 0.020, 0.016) * dye * dye * (0.25 + grain * 1.2) * (1.0 - smoothstep(0.08, 0.35, glint)) + glint;
+    liquid += vec3(0.60, 0.13, 0.11) * smoothstep(1.8, 0.0, abs(p.y - surface)) * 0.45;
   } else if (p.x < 850.0) {
     // The chain: the same liquid, kept apart, lit one visit at a time.
     float nearest = clamp(floor((p.y - 111.5) / 96.6), 0.0, 4.0);
@@ -115,7 +118,7 @@ export default function VesselScene() {
   const goal = useRef(0);
 
   const { canvas, live, reduce, playing, setPlaying, wake } = useGlass((): Setup => {
-    const fluid = new Fluid(56, 56);
+    const fluid = new Fluid(72, 72);
     const view = [...WIDE[0]];
     const lit = [1, 0, 0];
     let time = 0;
@@ -137,9 +140,11 @@ export default function VesselScene() {
       if (time > next) next = time + 1.9;
       const falling = 1 - Math.min(1, (next - time - 1.2) / 0.7);
       const [x, y] = cell(292 + Math.sin(next * 5.3) * 46, 322);
-      if (next - time > 1.2) fluid.stir(x, y, Math.cos(next * 3.1) * 14 * delta, 90 * delta * (1 - falling), 4.2, 3.2 * delta);
+      if (next - time > 1.2) fluid.stir(x, y, Math.cos(next * 3.1) * 14 * delta, 115 * delta * (1 - falling), 3.0, 3.6 * delta);
       const [left, middle] = cell(230, 400);
-      fluid.stir(left, middle, 0, -14 * delta, 7);
+      fluid.stir(left, middle, 0, -18 * delta, 9);
+      const [right, low] = cell(345 + Math.sin(time * 0.4) * 18, 425);
+      fluid.stir(right, low, Math.sin(time * 0.7) * 16 * delta, -15 * delta, 8);
       if (next - time > 1.2) fluid.slosh(26 * delta * 10, x, 4);
       fluid.step(delta, { drag: 0.24, curl: 4, fade: 0.16 });
     }

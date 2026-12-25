@@ -2,11 +2,13 @@
  * The leak, drawn inside the photographed tube. Positions are in the picture's own units,
  * 1344 by 756, so the shader, the labels and the motion all share one ruler.
  */
-export const PLATE = { width: 1344, height: 756 };
+import { LIQUID } from "./glsl";
+import { PLATE } from "./plate";
+export { PLATE };
 export const VALVE_X = 640;
 
 /** The valve's shape, shared by the picture and by the fluid, which has to bump into it. */
-export const TUBE = { left: 150, right: 1196, top: 256, bottom: 491 };
+export const TUBE = { left: 135, right: 1204, top: 256, bottom: 491 };
 const MIDDLE = 373.5;
 const RADIUS = 116;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -52,6 +54,12 @@ float segment(vec2 p, vec2 a, vec2 b) {
   return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
 }
 
+// Grain carried along a flow in two overlapping passes, so it never visibly resets.
+float carried(vec2 p, vec2 flow, vec2 stretch) {
+  float a = fract(time * 0.45), b = fract(time * 0.45 + 0.5);
+  return mix(cloud((p - flow * a * 2.2) * stretch + time * 0.02), cloud((p - flow * b * 2.2) * stretch + 9.7 + time * 0.02), abs(2.0 * a - 1.0));
+}
+${LIQUID}
 // One leaflet, hinged on the wall. Its free edge meets the other one downstream when shut
 // and lies back along the wall when open. The lower leaflet is the mirror of the upper.
 vec2 hinge() { return vec2(VALVE - 34.0, -RADIUS); }
@@ -83,6 +91,23 @@ float wallOfValve(float depth) {
   return x;
 }
 
+// The amber in one sheet of liquid at some depth in the tube. Each sheet is folded differently.
+float sheetOf(vec2 cell, vec2 p, vec2 flow, float depth) {
+  vec2 q = p * 0.021 + depth * vec2(3.7, 5.1) - flow * 0.012;
+  vec2 fold = vec2(cloud(q + time * 0.021), cloud(q + 31.0 - time * 0.017)) - 0.47;
+  vec2 fine = vec2(noise(q * 5.0 + fold * 3.0), noise(q * 5.0 + 11.0 - fold * 3.0)) - 0.5;
+  float ink = smoothly(field, cell + (fold * vec2(30.0, 34.0) + fine * 6.0) / vec2(1069.0, 235.0) + vec2(0.0035, 0.012) * depth).x;
+  return smoothstep(0.02, 0.98, ink);
+}
+
+// The brass prongs in front of the tube, traced from the photograph. The right one mirrors the left.
+float prongs(vec2 p, float px) {
+  if (p.x > 673.0) p.x = 1346.0 - p.x;
+  float s = clamp((p.y - 432.0) / 68.0, 0.0, 1.3);
+  float left = 262.4 + 12.0 * pow(s, 2.6), right = 285.2 + 15.0 * pow(s, 3.2);
+  return smoothstep(431.0 - px, 431.0 + px, p.y) * smoothstep(left - px, left + px, p.x) * smoothstep(right + px, right - px, p.x);
+}
+
 void main() {
   // Same crop as object-fit: cover.
   vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
@@ -94,53 +119,60 @@ void main() {
 
   float v = (p.y - MIDDLE) / RADIUS;
   float round_ = sqrt(max(0.0, 1.0 - v * v));
-  float left = 157.0 + 15.0 * v * v, right = 1189.0 - 15.0 * v * v;
+  // The round mouth at each end is seen as a thin ellipse. The liquid reaches its near edge.
+  float left = 149.0 - 14.0 * round_, right = 1190.0 + 14.0 * round_;
   float inside = smoothstep(left - px, left + px, p.x) * smoothstep(right + px, right - px, p.x)
     * smoothstep(1.0 + px / RADIUS, 1.0 - px / RADIUS, abs(v));
 
   if (inside > 0.0) {
-    vec2 cell = vec2((p.x - 150.0) / 1046.0, (p.y - 256.0) / 235.0);
+    vec2 cell = (p - vec2(${TUBE.left}.0, ${TUBE.top}.0)) / vec2(${TUBE.right - TUBE.left}.0, ${TUBE.bottom - TUBE.top}.0);
     // The waves come from the fluid; the slow breathing underneath keeps a still tube alive.
-    float swell = -(texture(field, vec2(cell.x, 0.5)).w * 255.0 - 128.0) / 16.0
+    float swell = -(smoothly(field, vec2(cell.x, 0.5)).w * 255.0 - 128.0) / 16.0
       + sin(p.x * 0.011 + time * 0.55) * 0.55;
     // Liquid climbs the glass a little where it touches.
-    swell -= 6.0 * (exp(-(p.x - left) / 7.0) + exp(-(right - p.x) / 7.0));
-    // The far wall's waterline sits a little higher, which is what gives the surface its depth.
-    float front = LEVEL + swell, back = LEVEL - 11.0 + swell * 0.6;
+    swell -= 5.0 * (exp(-(p.x - left) / 6.0) + exp(-(right - p.x) / 6.0));
+    // The surface is a flat sheet seen from slightly above: a near waterline and a far one.
+    float front = LEVEL + swell, back = LEVEL - 13.0 + swell * 0.45;
     float body = smoothstep(front - px, front + px, p.y);
-    float top = smoothstep(back - px, back + px, p.y) * (1.0 - body);
+    float across = clamp((front - p.y) / (front - back), 0.0, 1.0);
+    float ends = 22.0 * across;
+    float top = smoothstep(back - px, back + px, p.y) * (1.0 - body)
+      * smoothstep(left + ends - 1.0, left + ends + 1.5, p.x) * smoothstep(right - ends + 1.0, right - ends - 1.5, p.x);
 
-    // What the fluid says is here, and which way it is moving.
-    vec2 flow = (texture(field, cell).yz * 255.0 - 128.0) * vec2(1.24, 1.18);
-    // Fine grain is carried along that flow in two overlapping passes, so it never visibly resets.
-    float a = fract(time * 0.45), b = fract(time * 0.45 + 0.5);
-    vec2 stretch = vec2(0.010, 0.026);
-    float grain = mix(cloud((p - flow * a * 2.2) * stretch + time * 0.02), cloud((p - flow * b * 2.2) * stretch + 9.7 + time * 0.02), abs(2.0 * a - 1.0));
-    vec2 curl = vec2(cloud(p * 0.030 - flow * 0.02), cloud(p * 0.030 + 31.0 - flow * 0.02)) - 0.47;
-    vec2 near = cell + curl * vec2(0.010, 0.040), step_ = vec2(0.0026, 0.0105);
-    float dye = (texture(field, near + step_).x + texture(field, near - step_).x + texture(field, near + step_ * vec2(1, -1)).x + texture(field, near + step_ * vec2(-1, 1)).x) * 0.25;
-    float blend = dye * (1.0 - dye) * 4.0;
-    float amber = smoothstep(0.06, 0.80, dye + (grain - 0.47) * 0.55 * blend);
-    float thread = grain;
+    vec2 flow = (smoothly(field, cell).yz * 255.0 - 128.0) * vec2(1.24, 1.18);
+    // Four sheets, one behind another. Seen through each other they make soft, folded plumes.
+    float amber = 0.0;
+    for (int i = 0; i < 4; i++) amber += sheetOf(cell, p, flow, float(i)) * 0.25;
+    float grain = carried(p, flow, vec2(0.009, 0.021));
 
-    vec3 ruby = mix(vec3(0.42, 0.010, 0.030), vec3(0.185, 0.004, 0.012), round_);
-    vec3 gold = mix(vec3(0.60, 0.330, 0.085), vec3(0.285, 0.128, 0.026), round_);
-    vec3 liquid = mix(ruby, gold, amber);
-    // Where the two meet they make a hot vermilion, not a muddy average.
-    float meet = amber * (1.0 - amber) * 4.0;
-    liquid = mix(liquid, mix(vec3(0.78, 0.150, 0.035), vec3(0.42, 0.055, 0.016), round_), meet * 0.72);
-    liquid *= 0.72 + thread * 0.74 + min(length(flow) * 0.0035, 0.22);
-    // Light gathers along the floor of the tube, as it does in the photograph.
-    float floor_ = smoothstep(0.80, 0.985, v);
-    liquid += mix(vec3(0.62, 0.055, 0.050), vec3(0.50, 0.275, 0.085), amber) * floor_ * (0.55 + 0.45 * smoothstep(0.95, 0.985, v));
-    liquid += mix(vec3(0.16, 0.0, 0.010), vec3(0.17, 0.085, 0.015), amber) * exp(-(p.y - front) * 0.09) * body;
+    // How much liquid the light crosses: most through the middle, least at the round ends.
+    float mouth = clamp(min(p.x - left, right - p.x) / max(28.0 * round_, 1.0), 0.0, 1.0);
+    float depth = (0.22 + 0.92 * round_) * mix(0.45, 1.0, mouth) * (0.86 + 0.42 * (grain - 0.47));
+    // A tube of liquid is a lens. Light from above gathers in a soft band near the floor.
+    float ripple = 0.80 + 0.44 * cloud(vec2(p.x * 0.011 + time * 0.05, v * 1.3 - time * 0.03));
+    float light = 0.30 + 0.17 * exp(-pow((v + 0.42) / 0.30, 2.0)) + 0.34 * exp(-pow((v - 0.93) / 0.11, 2.0)) * ripple * ripple
+      + 0.13 * exp(-pow((v - 0.62) / 0.24, 2.0)) * ripple;
+    // Light from the upper left falls off along the tube.
+    light *= 1.06 - 0.26 * smoothstep(250.0, 1200.0, p.x);
+    vec3 liquid = steeped(vec3(1.0, 0.90, 0.80) * light * mix(1.42, 1.24, amber), amber, depth);
+    // A little light scatters back from the ink itself, more where it is folded.
+    liquid += mix(vec3(0.060, 0.002, 0.005), vec3(0.075, 0.032, 0.005), amber) * (0.5 + grain);
+    // Dark just under the waterline, where the curved edge bends the view away.
+    liquid *= 1.0 - 0.48 * exp(-max(p.y - front, 0.0) / 3.6);
+    // The far rim of each mouth shows faintly through the liquid.
+    float rim = min(abs(p.x - (149.0 + 14.0 * round_)), abs(p.x - (1190.0 - 14.0 * round_)));
+    liquid += liquid * smoothstep(3.4, 0.0, rim) * 0.22;
+    // The front of the glass keeps one long soft reflection of the window.
+    float window_ = smoothstep(0.035, 0.0, abs(v + 0.30 + 0.02 * sin(p.x * 0.004))) * smoothstep(190.0, 420.0, p.x) * smoothstep(1160.0, 860.0, p.x);
+    liquid += vec3(0.052, 0.046, 0.046) * window_ * (0.6 + 0.4 * noise(vec2(p.x * 0.01, 4.0)));
+    result = mix(result, liquid, body * inside);
 
-    // The glass in front keeps its reflections; everything behind it takes the liquid's colour.
-    float shine = max(0.0, dot(base, vec3(0.333)) - 0.20);
-    vec3 filled = liquid + base * mix(vec3(0.34, 0.02, 0.03), vec3(0.36, 0.20, 0.07), amber) + shine * mix(vec3(0.20, 0.05, 0.06), vec3(0.20, 0.15, 0.09), amber);
-    result = mix(result, filled, body * inside);
-    result = mix(result, base * 0.65 + mix(vec3(0.24, 0.015, 0.03), vec3(0.32, 0.18, 0.06), amber), top * inside * 0.75);
-    result += mix(vec3(0.42, 0.10, 0.11), vec3(0.45, 0.30, 0.14), amber) * smoothstep(1.9, 0.0, abs(p.y - front)) * inside * 0.7;
+    vec3 tint = mix(vec3(0.34, 0.020, 0.030), vec3(0.40, 0.19, 0.050), amber);
+    vec3 sheet_ = tint * mix(0.42, 1.05, across) + base * mix(vec3(0.16, 0.05, 0.06), vec3(0.20, 0.13, 0.07), amber);
+    result = mix(result, sheet_, top * inside * 0.93);
+    float slope = smoothly(field, vec2(cell.x + 0.004, 0.5)).w - smoothly(field, vec2(cell.x - 0.004, 0.5)).w;
+    result += (tint * 1.1 + 0.10) * smoothstep(1.35, 0.0, abs(p.y - front)) * inside * clamp(0.62 + slope * 9.0, 0.25, 1.0);
+    result += tint * 0.45 * smoothstep(1.0, 0.0, abs(p.y - back)) * inside * smoothstep(left + 22.0, left + 30.0, p.x) * smoothstep(right - 22.0, right - 30.0, p.x);
 
     // A few small bubbles making their way up.
     for (int i = 0; i < 7; i++) {
@@ -149,19 +181,21 @@ void main() {
       vec2 at_ = vec2(190.0 + 960.0 * hash(vec2(seed, 9.0)) + sin(time * 1.4 + seed) * 5.0, mix(478.0, LEVEL + 4.0, life));
       float size_ = 1.7 + 2.0 * hash(vec2(seed, 11.0));
       float d = length(p - at_);
-      result += (smoothstep(1.1, 0.0, abs(d - size_)) * 0.30 + smoothstep(1.4, 0.0, length(p - at_ + size_ * 0.35)) * 0.42)
+      result += (smoothstep(1.1, 0.0, abs(d - size_)) * 0.13 + smoothstep(1.3, 0.0, length(p - at_ + size_ * 0.35)) * 0.34)
         * mix(vec3(1.0, 0.55, 0.52), vec3(1.0, 0.85, 0.62), amber) * inside * body * smoothstep(0.0, 0.12, life) * smoothstep(1.0, 0.94, life);
     }
 
     // The tagged drop.
     if (drop.z > 0.01) {
-      vec2 d = (p - drop.xy) / 15.0;
+      // A heavier bead of the same amber: dark rim, light gathered low inside it, one small glint.
+      vec2 d = (p - drop.xy) / 14.0;
       float r = length(d);
-      float ball = smoothstep(1.0 + px / 15.0, 1.0 - px / 15.0, r);
-      float rim = smoothstep(0.55, 1.0, r);
-      vec3 glow = vec3(1.0, 0.70, 0.30);
-      vec3 bead = mix(vec3(1.0, 0.80, 0.46), vec3(0.72, 0.36, 0.08), rim) + smoothstep(0.42, 0.0, length(d - vec2(-0.32, -0.38))) * 0.7;
-      result += glow * exp(-r * r * 0.32) * 0.34 * drop.z * inside;
+      float ball = smoothstep(1.0 + px / 14.0, 1.0 - px / 14.0, r);
+      float thick_ = sqrt(max(0.0, 1.0 - r * r));
+      vec3 bead = steeped(vec3(1.25, 1.12, 0.95) * (0.55 + 0.75 * smoothstep(1.0, 0.0, length(d - vec2(0.18, 0.38)))), 1.0, 0.25 + thick_ * 0.55);
+      bead *= 0.55 + 0.45 * smoothstep(1.0, 0.72, r);
+      bead += vec3(1.0, 0.95, 0.86) * smoothstep(0.26, 0.10, length((d - vec2(-0.34, -0.42)) * vec2(1.0, 1.35))) * 0.85;
+      result += vec3(1.0, 0.56, 0.20) * exp(-r * r * 0.42) * 0.15 * drop.z * inside;
       result = mix(result, bead, ball * drop.z * inside);
     }
 
@@ -171,14 +205,12 @@ void main() {
     float lit = p.y < MIDDLE ? 1.0 : 0.74;
     // Seen from the side a leaflet is a curved sheet: a bright cut edge, and the sheet itself
     // turning away behind it as a paler band that fades towards the wall.
-    float thick = mix(6.5, 4.2, hit.y);
+    float thick = mix(4.6, 1.9, hit.y);
     float glass = smoothstep(thick + px, thick - px, hit.x) * inside;
-    float across_ = hit.x / thick;
-    vec3 seen = texture(plate, (p + vec2(9.0, 5.0) * (1.0 - across_)) / PLATE).rgb;
-    result = mix(result, result * 0.78 + seen * 0.10 + vec3(0.060, 0.055, 0.058), glass);
-    result += vec3(0.88, 0.93, 0.95) * inside * lit * (
-      smoothstep(1.5, 0.0, abs(hit.x - thick + 0.7)) * 0.62
-      + smoothstep(1.3, 0.0, abs(hit.x - thick * 0.36)) * 0.30 * (0.4 + 0.6 * noise(m * 0.045)));
+    result = mix(result, result * 0.80 + vec3(0.060, 0.055, 0.057), glass);
+    result += vec3(0.88, 0.92, 0.94) * inside * lit * (
+      smoothstep(1.15, 0.0, abs(hit.x - thick + 0.5)) * 0.34 * (0.45 + 0.55 * noise(m * 0.06))
+      + smoothstep(0.9, 0.0, hit.x) * 0.20);
     if (m.x > hinge().x && open < 0.95) {
       float depth_ = m.x - wallOfValve(-m.y);
       float sheet = exp(-abs(depth_) / 30.0) * step(m.y, tip().y + 2.0) * (1.0 - glass) * inside * step(0.0, depth_);
@@ -187,20 +219,17 @@ void main() {
     }
     // The bead of glass where each leaflet is fused to the wall.
     float fuse = length(m - (hinge() + vec2(0.0, 3.0)));
-    result += vec3(0.80, 0.84, 0.86) * smoothstep(9.0, 3.0, fuse) * 0.38 * inside;
+    result += vec3(0.80, 0.84, 0.86) * smoothstep(9.0, 3.0, fuse) * 0.20 * inside;
 
-    // The front prongs of the two stands hold the tube, so no liquid is drawn over them.
-    float hold = min(min(segment(p, vec2(273.5, 435.0), vec2(277.0, 470.0)), segment(p, vec2(277.0, 470.0), vec2(290.0, 500.0))),
-      min(segment(p, vec2(1071.0, 435.0), vec2(1067.0, 470.0)), segment(p, vec2(1067.0, 470.0), vec2(1053.0, 500.0))));
-    result = mix(result, base, smoothstep(12.0 + px, 12.0 - px, hold));
+    result = mix(result, base, prongs(p, px));
   }
 
   // Coloured light spilling through the glass onto the bench.
   float spill = exp(-pow((p.y - 648.0) / 34.0, 2.0)) * smoothstep(606.0, 622.0, p.y);
-  float mixed = texture(field, vec2((p.x - 150.0) / 1046.0, 0.72)).x;
+  float mixed = texture(field, vec2((p.x - 135.0) / 1069.0, 0.72)).x;
   spill *= 0.72 + 0.56 * cloud(vec2(p.x * 0.018 + time * 0.10, p.y * 0.05 - time * 0.06));
   result += mix(vec3(0.20, 0.006, 0.012), vec3(0.15, 0.075, 0.02), mixed) * spill
-    * smoothstep(150.0, 330.0, p.x) * smoothstep(1200.0, 1010.0, p.x) * 0.72;
+    * smoothstep(150.0, 330.0, p.x) * smoothstep(1200.0, 1010.0, p.x) * 0.45;
 
   colour = vec4(result, 1.0);
 }`;

@@ -97,5 +97,6 @@
   height: calc(var(--unit) * var(--tall));
   translate: -50% 0;
   border-top: 2px solid var(--rose-400);
-  background: linear-gradient(90deg, #d4213dcc, #7c0c1ecc 45%, #d4213dcc);
+  background: linear-gradient(90deg, #c4162d, #6d0510 16%, #4d020a 50%, #6d0510 84%, #c4162d);
+  opacity: 0.93;
 }

@@ -35,7 +35,13 @@ export default function Navigation() {
     };
     update();
     addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
+    addEventListener("resize", update);
+    addEventListener("load", update);
+    return () => {
+      removeEventListener("scroll", update);
+      removeEventListener("resize", update);
+      removeEventListener("load", update);
+    };
   }, []);
   const menu = useRef<HTMLDetailsElement>(null);
   return (

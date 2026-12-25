@@ -2,6 +2,7 @@ The photographs of glass in this folder are AI-generated pictures, made for this
 Higgsfield: valve-tube, heart-empty, heart-full, vessels-empty, vessels-full and cylinders.
 leak-timestamp and leak-admission are stills of the finished valve scene.
 
+heart-mask is traced from the heart pictures and marks where the liquid can be.
 caustic is light through a wavy surface, worked out in code (rays counted where they land).
 
 The liquid, valve, beads, scale and every movement are drawn in code (app/components/glass).

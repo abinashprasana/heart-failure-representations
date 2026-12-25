@@ -49,16 +49,20 @@ void cylinder(inout vec3 result, vec3 base, vec2 p, float px, float middle, floa
     float skin = smoothstep(back - px, back + px, p.y) * smoothstep(front + px, front - px, p.y);
     vec2 plunge = vec2(sin(p.y * 0.05) * 6.0, -26.0) * open * exp(-pow((p.x - tap) / 16.0, 2.0));
     float grain = carried(p, plunge + vec2(0.0, 3.0), vec2(0.030, 0.017));
-    vec3 red = mix(vec3(0.50, 0.012, 0.030), vec3(0.210, 0.004, 0.013), bow) * (0.62 + grain * 0.95);
-    red += vec3(0.60, 0.050, 0.045) * smoothstep(26.0, 0.0, floor_ - p.y) * 0.75;
-    red += vec3(0.16, 0.004, 0.010) * exp(-(p.y - front) * 0.05);
-    float shine = max(0.0, dot(base, vec3(0.333)) - 0.24);
-    result = mix(result, red + base * vec3(0.42, 0.04, 0.05) + shine * vec3(0.62, 0.45, 0.45), body * inside);
-    result = mix(result, base * 0.4 + vec3(0.46, 0.035, 0.045) * (0.8 + grain * 0.5), skin * inside * 0.92);
-    result += vec3(0.85, 0.25, 0.22) * smoothstep(1.5, 0.0, abs(p.y - front)) * inside * bow * 0.55;
+    // Deep in the middle, glowing at the sides where the glass gathers the light behind it.
+    float depth = (0.10 + 1.05 * bow) * (0.88 + 0.55 * (grain - 0.47));
+    float light = 0.34 + 0.52 * exp(-pow((abs(u) - 0.93) / 0.10, 2.0)) + 0.10 * exp(-pow((u + 0.50) / 0.16, 2.0))
+      + 0.42 * smoothstep(46.0, 0.0, floor_ - p.y) * (0.75 + 0.5 * grain);
+    vec3 red = steeped(vec3(1.0, 0.88, 0.80) * light * 1.18, 0.0, depth) + vec3(0.050, 0.002, 0.004) * (0.5 + grain);
+    red *= 1.0 - 0.45 * exp(-max(p.y - front, 0.0) / 3.2);
+    // Only true reflections on the front of the glass survive, not what stood behind it empty.
+    float shine = smoothstep(0.26, 0.60, dot(base, vec3(0.333)));
+    result = mix(result, red + shine * vec3(0.34, 0.26, 0.26), body * inside);
+    result = mix(result, base * 0.28 + vec3(0.36, 0.022, 0.032) * (0.8 + grain * 0.5), skin * inside * 0.92);
+    result += vec3(0.55, 0.13, 0.12) * smoothstep(1.3, 0.0, abs(p.y - front)) * inside * bow * 0.55;
     // Froth where the stream lands.
     float churn = exp(-pow((p.x - tap) / 15.0, 2.0)) * smoothstep(30.0, 0.0, p.y - front) * body * open;
-    result += vec3(0.9, 0.42, 0.38) * churn * smoothstep(0.55, 0.72, noise(p * 0.22 + vec2(0.0, -time * 4.0))) * 0.5;
+    result += vec3(0.9, 0.42, 0.38) * churn * smoothstep(0.42, 0.78, cloud(p * vec2(0.20, 0.13) + vec2(time * 0.7, -time * 2.6))) * 0.26;
   }
 
   // An exact scale on the glass: ten divisions between 0 and 1.
